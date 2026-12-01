@@ -235,6 +235,10 @@ class _ItemDespesa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      contentPadding: const EdgeInsets.only(
+        left: AppSpacing.md,
+        right: AppSpacing.xs,
+      ),
       onTap: onEditar,
       title: Text(despesa.descricao, style: AppTextStyles.cardTitle),
       subtitle: Text(
