@@ -282,12 +282,18 @@ class _CardPromissoria extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${item.parcelasPagas}/${item.totalParcelas} parcelas pagas'
-                '${proximo == null ? '' : ' · próx. venc. ${formatarData(proximo)}'}',
-                style: AppTextStyles.caption,
+              const SizedBox(height: AppSpacing.sm),
+              _ProgressoParcelas(
+                pagas: item.parcelasPagas,
+                total: item.totalParcelas,
               ),
+              if (proximo != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Próx. venc. ${formatarData(proximo)}',
+                  style: AppTextStyles.caption,
+                ),
+              ],
             ],
           ),
         ),
@@ -316,6 +322,35 @@ class _NumeroNota extends StatelessWidget {
         '$numero',
         semanticsLabel: 'Nota $numero',
         style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark),
+      ),
+    );
+  }
+}
+
+class _ProgressoParcelas extends StatelessWidget {
+  const _ProgressoParcelas({required this.pagas, required this.total});
+
+  final int pagas;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '$pagas de $total parcelas pagas',
+      child: Row(
+        spacing: AppSpacing.xs,
+        children: [
+          for (var i = 0; i < total; i++)
+            Expanded(
+              child: Container(
+                height: AppSpacing.sm,
+                decoration: BoxDecoration(
+                  color: i < pagas ? AppColors.primary : AppColors.border,
+                  borderRadius: BorderRadius.circular(AppSpacing.xs),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
