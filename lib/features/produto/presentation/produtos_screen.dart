@@ -1,3 +1,4 @@
+import '../../../core/widgets/cesta_carregando.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -150,6 +151,7 @@ class _ProdutosScreenState extends ConsumerState<ProdutosScreen> {
                   children: [
                     if (categorias.length > 1) ...[
                       FilterChipBar<String>(
+                        centralizado: true,
                         opcoes: [
                           const OpcaoFiltro('Todas', null),
                           for (final c in categorias) OpcaoFiltro(c, c),
@@ -187,7 +189,7 @@ class _ProdutosScreenState extends ConsumerState<ProdutosScreen> {
                   ],
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CestaCarregando()),
               error: (error, stackTrace) {
                 // O erro do Firestore (ex. índice ausente, com o link para
                 // criá-lo) só aparece no log — a tela mostra uma mensagem

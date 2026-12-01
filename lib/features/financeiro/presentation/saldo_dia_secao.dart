@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../domain/resumo_dia.dart';
 import 'saldo_dia_providers.dart';
@@ -24,7 +25,7 @@ class SaldoDiaSecao extends ConsumerWidget {
       data: (r) => _Resumo(resumo: r),
       loading: () => const Padding(
         padding: EdgeInsets.all(AppSpacing.xl),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: CestaCarregando()),
       ),
       error: (error, _) {
         debugPrint('Erro ao calcular o saldo do dia: $error');
@@ -50,7 +51,7 @@ class _Resumo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _CardVendas(resumo: r),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -61,7 +62,7 @@ class _Resumo extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         _Detalhamento(resumo: r),
         if (r.itensSemCusto > 0) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -95,14 +96,29 @@ class _CardVendas extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            const _Rotulo(icone: Icons.trending_up, texto: 'VENDAS DO DIA'),
-            const SizedBox(height: AppSpacing.sm),
-            Text(formatarMoeda(r.faturamento), style: AppTextStyles.moneyLarge),
-            const SizedBox(height: AppSpacing.xs),
-            Text('$pedidos · $unidades', style: AppTextStyles.caption),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _Rotulo('VENDAS DO DIA'),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text('$pedidos · $unidades', style: AppTextStyles.caption),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  formatarMoeda(r.faturamento),
+                  style: AppTextStyles.moneyLarge,
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -119,6 +135,10 @@ class _CardDespesas extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = resumo;
     return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        side: const BorderSide(color: AppColors.primary, width: 1.5),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.despesas),
@@ -127,7 +147,7 @@ class _CardDespesas extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _Rotulo(icone: Icons.trending_down, texto: 'DESPESAS'),
+              const _Rotulo('DESPESAS'),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 formatarMoeda(r.despesas),
@@ -168,20 +188,11 @@ class _CardSaldo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Rotulo(
-            icone: Icons.account_balance_wallet_outlined,
-            texto: 'SALDO DO DIA',
-            cor: texto,
-          ),
+          _Rotulo('SALDO DO DIA', cor: texto),
           const SizedBox(height: AppSpacing.sm),
           Text(
             formatarMoeda(saldo),
             style: AppTextStyles.money.copyWith(color: texto),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            saldo < 0 ? 'Despesas maiores que o lucro' : 'Lucro − despesas',
-            style: AppTextStyles.caption.copyWith(color: texto),
           ),
         ],
       ),
@@ -243,27 +254,17 @@ class _Linha extends StatelessWidget {
 }
 
 class _Rotulo extends StatelessWidget {
-  const _Rotulo({required this.icone, required this.texto, this.cor});
+  const _Rotulo(this.texto, {this.cor = AppColors.textSecondary});
 
-  final IconData icone;
   final String texto;
-  final Color? cor;
+  final Color cor;
 
   @override
   Widget build(BuildContext context) {
-    final c = cor ?? AppColors.textSecondary;
-    return Row(
-      children: [
-        Icon(icone, size: AppSpacing.md, color: c),
-        const SizedBox(width: AppSpacing.xs),
-        Flexible(
-          child: Text(
-            texto,
-            style: AppTextStyles.badge.copyWith(color: c),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
+    return Text(
+      texto,
+      style: AppTextStyles.badge.copyWith(color: cor),
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

@@ -1,3 +1,4 @@
+import '../../../core/widgets/cesta_carregando.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'associar_clientes_sheet.dart';
 import 'detalhe_rota_sheet.dart';
 import 'rota_form_sheet.dart';
 import 'rota_providers.dart';
+import 'titulo_com_tag.dart';
 
 /// Cadastro de rotas (KAN-45, RF06): lista em tempo real, com o cache
 /// offline, busca por nome, criação, edição e exclusão lógica.
@@ -68,17 +70,18 @@ class _RotasScreenState extends ConsumerState<RotasScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: FloatingActionButton(
         heroTag: 'novaRota',
+        tooltip: 'Nova rota',
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textoContrastante(AppColors.primary),
         onPressed: () => mostrarFormularioRota(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Nova rota'),
+        child: const Icon(Icons.add),
       ),
       body: itens.when(
         data: (todas) => _conteudo(todas, termo),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CestaCarregando()),
         error: (error, _) {
           debugPrint('Erro ao carregar rotas: $error');
           return const Center(
@@ -97,9 +100,9 @@ class _RotasScreenState extends ConsumerState<RotasScreen> {
     if (todas.isEmpty) {
       return const Center(
         child: EmptyState(
-          icone: Icons.route_outlined,
+          icone: Icons.map_outlined,
           titulo: 'Nenhuma rota cadastrada',
-          descricao: 'Toque em "Nova rota" para cadastrar a primeira.',
+          descricao: 'Toque em "+" para cadastrar a primeira.',
         ),
       );
     }
@@ -183,22 +186,22 @@ class _CardRota extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              const Icon(Icons.route_outlined, color: AppColors.primary),
+              const Icon(Icons.map_outlined, color: AppColors.primary),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(rota.nome, style: AppTextStyles.cardTitle),
+                    TituloComTag(
+                      titulo: rota.nome,
+                      tag: clientes,
+                      estilo: AppTextStyles.cardTitle,
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       '${rota.linhaAtendimento.rotulo} · ${rota.codigo}',
                       style: AppTextStyles.cardSubtitle,
                     ),
-                    if (clientes != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(clientes, style: AppTextStyles.body),
-                    ],
                   ],
                 ),
               ),

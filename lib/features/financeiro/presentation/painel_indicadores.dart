@@ -5,7 +5,11 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
 import '../domain/agregacao_financeira.dart';
+import 'grafico_faturamento_despesas.dart';
 import 'painel_providers.dart';
+import 'variacao_percentual.dart';
+
+export 'variacao_percentual.dart';
 
 /// Cartões do topo do painel (KAN-52).
 class PainelIndicadores extends StatelessWidget {
@@ -27,93 +31,93 @@ class PainelIndicadores extends StatelessWidget {
     final recebido = painel.recebidoCompleto
         ? formatarCentavos(t.recebido)
         : '—';
-    final linhas = <List<Widget>>[
-      [
-        CartaoIndicador(
-          rotulo: 'FATURAMENTO',
-          valor: formatarCentavos(t.faturamento),
-          comparar: true,
-          variacao: c.variacaoFaturamento,
+    final receber = recebiveis;
+    final emAtraso = receber?.emAtraso ?? 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              CartaoIndicador(
+                rotulo: 'VENDAS',
+                valor: '${t.vendas}',
+                detalhe: t.unidades == 1 ? '1 item' : '${t.unidades} itens',
+                destaque: true,
+                grande: true,
+                recuo: 5,
+              ),
+              Positioned(
+                top: -AppSpacing.md,
+                bottom: -AppSpacing.md,
+                right: -AppSpacing.xl,
+                child: FittedBox(
+                  child: Icon(
+                    Icons.point_of_sale,
+                    color: AppColors.textoContrastante(AppColors.primaryDark)
+                        .withValues(alpha: 0.2),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        CartaoIndicador(
-          rotulo: 'CUSTO DOS PRODUTOS',
-          valor: formatarCentavos(t.custo),
+        const SizedBox(height: AppSpacing.md),
+        GraficoFaturamentoDespesas(comparacao: c),
+        const SizedBox(height: AppSpacing.sm),
+        _Bento(
+          esquerda: [
+            CartaoIndicador(
+              rotulo: 'LUCRO LÍQUIDO',
+              valor: formatarCentavos(t.lucroLiquido),
+              comparar: true,
+              variacao: c.variacaoLucroLiquido,
+              grande: true,
+            ),
+          ],
+          direita: [
+            CartaoIndicador(
+              rotulo: 'LUCRO BRUTO',
+              valor: formatarCentavos(t.lucroBruto),
+            ),
+            CartaoIndicador(
+              rotulo: 'CUSTO DOS PRODUTOS',
+              valor: formatarCentavos(t.custo),
+            ),
+          ],
         ),
-      ],
-      [
-        CartaoIndicador(
-          rotulo: 'LUCRO BRUTO',
-          valor: formatarCentavos(t.lucroBruto),
+        const SizedBox(height: AppSpacing.sm),
+        _Bento(
+          esquerda: [
+            CartaoIndicador(
+              rotulo: 'A RECEBER',
+              valor: receber == null ? '—' : formatarCentavos(receber.aReceber),
+              detalhe: 'Em aberto hoje',
+            ),
+            CartaoIndicador(
+              rotulo: 'EM ATRASO',
+              valor: receber == null ? '—' : formatarCentavos(emAtraso),
+              detalhe: 'Vencido hoje',
+              cor: emAtraso > 0 ? AppColors.statusInadimplente : null,
+            ),
+          ],
+          direita: [
+            CartaoIndicador(
+              rotulo: 'RECEBIDO NO PERÍODO',
+              valor: recebido,
+              detalhe: 'À vista e parcelas, fora do lucro',
+              grande: true,
+            ),
+          ],
         ),
-        CartaoIndicador(
-          rotulo: 'DESPESAS',
-          valor: formatarCentavos(t.despesas),
-          comparar: true,
-          variacao: c.variacaoDespesas,
-          altaEhRuim: true,
-        ),
-      ],
-      [
-        CartaoIndicador(
-          rotulo: 'LUCRO LÍQUIDO',
-          valor: formatarCentavos(t.lucroLiquido),
-          comparar: true,
-          variacao: c.variacaoLucroLiquido,
-          destaque: true,
-        ),
-        CartaoIndicador(
-          rotulo: 'VENDAS',
-          valor: '${t.vendas}',
-          detalhe: t.unidades == 1 ? '1 item' : '${t.unidades} itens',
-        ),
-      ],
-      [
+        const SizedBox(height: AppSpacing.sm),
         CartaoIndicador(
           rotulo: 'TICKET MÉDIO',
           valor: formatarCentavos(t.ticketMedio),
         ),
-        CartaoIndicador(
-          rotulo: 'RECEBIDO NO PERÍODO',
-          valor: recebido,
-          detalhe: 'À vista e parcelas, fora do lucro',
-        ),
-      ],
-      [
-        CartaoIndicador(
-          rotulo: 'A RECEBER',
-          valor: recebiveis == null
-              ? '—'
-              : formatarCentavos(recebiveis!.aReceber),
-          detalhe: 'Em aberto hoje',
-        ),
-        CartaoIndicador(
-          rotulo: 'EM ATRASO',
-          valor: recebiveis == null
-              ? '—'
-              : formatarCentavos(recebiveis!.emAtraso),
-          detalhe: 'Vencido hoje',
-          cor: (recebiveis?.emAtraso ?? 0) > 0
-              ? AppColors.statusInadimplente
-              : null,
-        ),
-      ],
-    ];
-
-    return Column(
-      children: [
-        for (final (i, linha) in linhas.indexed) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.sm),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: linha[0]),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: linha[1]),
-              ],
-            ),
-          ),
-        ],
         if (t.itensSemCusto > 0) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
@@ -132,6 +136,35 @@ class PainelIndicadores extends StatelessWidget {
   }
 }
 
+class _Bento extends StatelessWidget {
+  const _Bento({required this.esquerda, required this.direita});
+
+  final List<Widget> esquerda;
+  final List<Widget> direita;
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          for (final coluna in [esquerda, direita])
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final cartao in coluna) Expanded(child: cartao),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Um indicador do painel. Com [variacao], mostra a comparação com o
 /// período anterior; [altaEhRuim] inverte as cores (despesas).
 class CartaoIndicador extends StatelessWidget {
@@ -143,6 +176,8 @@ class CartaoIndicador extends StatelessWidget {
     this.comparar = false,
     this.altaEhRuim = false,
     this.destaque = false,
+    this.grande = false,
+    this.recuo = 0,
     this.cor,
     super.key,
   });
@@ -158,6 +193,8 @@ class CartaoIndicador extends StatelessWidget {
   final bool comparar;
   final bool altaEhRuim;
   final bool destaque;
+  final bool grande;
+  final double recuo;
   final Color? cor;
 
   @override
@@ -176,8 +213,13 @@ class CartaoIndicador extends StatelessWidget {
       child: Card(
         color: fundo,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding:
+              const EdgeInsets.all(AppSpacing.md) +
+              EdgeInsets.only(left: recuo),
           child: Column(
+            mainAxisAlignment: grande
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -192,7 +234,9 @@ class CartaoIndicador extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   valor,
-                  style: AppTextStyles.money.copyWith(color: texto),
+                  style:
+                      (grande ? AppTextStyles.moneyLarge : AppTextStyles.money)
+                          .copyWith(color: texto),
                 ),
               ),
               if (detalhe != null) ...[
@@ -215,72 +259,6 @@ class CartaoIndicador extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Seta e percentual da variação, ou "—" sem base de comparação.
-class VariacaoPercentual extends StatelessWidget {
-  const VariacaoPercentual({
-    required this.variacao,
-    this.altaEhRuim = false,
-    this.corNeutra = AppColors.textSecondary,
-    this.semFundoClaro = false,
-    this.compacto = false,
-    super.key,
-  });
-
-  final double? variacao;
-
-  /// Só a seta e o percentual (ou "—"), sem o "vs. anterior": para
-  /// células de tabela (KAN-53).
-  final bool compacto;
-  final bool altaEhRuim;
-  final Color corNeutra;
-  final bool semFundoClaro;
-
-  @override
-  Widget build(BuildContext context) {
-    final v = variacao;
-    if (v == null) {
-      return Text(
-        compacto ? '—' : '— vs. período anterior',
-        style: AppTextStyles.caption.copyWith(color: corNeutra),
-      );
-    }
-    final arredondado = (v * 10).round() / 10;
-    final subiu = arredondado > 0;
-    final caiu = arredondado < 0;
-    final bom = altaEhRuim ? caiu : subiu;
-    final cor = semFundoClaro
-        ? corNeutra
-        : (!subiu && !caiu)
-        ? corNeutra
-        : (bom ? AppColors.scoreA : AppColors.statusInadimplente);
-    final icone = subiu
-        ? Icons.arrow_upward
-        : caiu
-        ? Icons.arrow_downward
-        : Icons.remove;
-    final texto =
-        '${subiu ? '+' : ''}${arredondado.toStringAsFixed(1).replaceAll('.', ',')}%';
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icone, size: 14, color: cor),
-        const SizedBox(width: 2),
-        Text(texto, style: AppTextStyles.caption.copyWith(color: cor)),
-        if (!compacto) ...[
-          const SizedBox(width: AppSpacing.xs),
-          Flexible(
-            child: Text(
-              'vs. anterior',
-              style: AppTextStyles.caption.copyWith(color: corNeutra),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

@@ -14,13 +14,5 @@ class DiaFinanceiroNotifier extends Notifier<DateTime> {
 
   void selecionar(DateTime dia) => state = inicioDoDia(dia);
 
-  void anterior() => state = DateTime(state.year, state.month, state.day - 1);
-
-  /// Não avança além de hoje: não há despesa nem venda no futuro.
-  void proximo() {
-    final seguinte = DateTime(state.year, state.month, state.day + 1);
-    if (!seguinte.isAfter(inicioDoDia(DateTime.now()))) state = seguinte;
-  }
-
   void hoje() => state = inicioDoDia(DateTime.now());
 }

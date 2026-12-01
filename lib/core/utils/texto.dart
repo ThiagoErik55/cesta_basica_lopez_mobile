@@ -27,6 +27,18 @@ const _acentos = {
   'ñ': 'n',
 };
 
+/// Duas iniciais: a do primeiro e a do último nome. Com um nome só, usa as
+/// duas primeiras letras.
+String iniciaisDoNome(String nome) {
+  final partes = nome.trim().split(RegExp(r'\s+'));
+  final primeiro = partes.first;
+  if (primeiro.isEmpty) return '?';
+  final iniciais = partes.length == 1
+      ? primeiro.substring(0, primeiro.length < 2 ? 1 : 2)
+      : primeiro[0] + partes.last[0];
+  return iniciais.toUpperCase();
+}
+
 String normalizarBusca(String texto) {
   final b = StringBuffer();
   for (final c in texto.toLowerCase().split('')) {

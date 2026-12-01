@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/presentation/login_screen.dart';
 import '../providers/firebase_providers.dart';
+import '../widgets/cesta_carregando.dart';
 import 'main_shell.dart';
 
 /// Decide entre login e navegação principal conforme o estado de
@@ -18,8 +19,7 @@ class AuthGate extends ConsumerWidget {
 
     return usuario.when(
       data: (user) => user == null ? const LoginScreen() : const MainShell(),
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const Scaffold(body: Center(child: CestaCarregando())),
       // Sem sessão confirmada, o caminho mais seguro é pedir login de
       // novo em vez de assumir acesso.
       error: (error, stackTrace) => const LoginScreen(),

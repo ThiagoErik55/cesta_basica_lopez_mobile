@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/connection_badge.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/pdf_preview_compartilhavel.dart';
@@ -39,7 +40,7 @@ class NotaProvisoriaScreen extends ConsumerWidget {
             telefone: gerado.nota.telefone,
           ),
         ),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CestaCarregando()),
         error: (error, _) {
           debugPrint('Erro ao carregar a nota: $error');
           final mensagem = error is NotaIndisponivel
