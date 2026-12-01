@@ -71,6 +71,8 @@ class _SecaoProdutosVendaState extends ConsumerState<SecaoProdutosVenda> {
               children: [
                 if (categorias.length > 1) ...[
                   FilterChipBar<String>(
+                    centralizado: true,
+                    margem: 0,
                     opcoes: [
                       const OpcaoFiltro('Todos', null),
                       for (final c in categorias) OpcaoFiltro(c, c),

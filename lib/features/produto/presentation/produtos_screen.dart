@@ -151,6 +151,7 @@ class _ProdutosScreenState extends ConsumerState<ProdutosScreen> {
                   children: [
                     if (categorias.length > 1) ...[
                       FilterChipBar<String>(
+                        centralizado: true,
                         opcoes: [
                           const OpcaoFiltro('Todas', null),
                           for (final c in categorias) OpcaoFiltro(c, c),
