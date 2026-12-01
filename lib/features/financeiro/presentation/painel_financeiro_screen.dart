@@ -85,7 +85,10 @@ class _Conteudo extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         const SectionHeader(titulo: 'Evolução diária'),
         const SizedBox(height: AppSpacing.sm),
-        GraficoEvolucao(serie: painel.serie),
+        GraficoEvolucao(
+          key: ValueKey(painel.periodo),
+          serie: painel.serie,
+        ),
         const SizedBox(height: AppSpacing.lg),
         const SectionHeader(titulo: 'Despesas por dia'),
         const SizedBox(height: AppSpacing.sm),
