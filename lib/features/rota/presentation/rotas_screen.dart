@@ -98,7 +98,7 @@ class _RotasScreenState extends ConsumerState<RotasScreen> {
     if (todas.isEmpty) {
       return const Center(
         child: EmptyState(
-          icone: Icons.route_outlined,
+          icone: Icons.map_outlined,
           titulo: 'Nenhuma rota cadastrada',
           descricao: 'Toque em "Nova rota" para cadastrar a primeira.',
         ),
@@ -184,7 +184,7 @@ class _CardRota extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              const Icon(Icons.route_outlined, color: AppColors.primary),
+              const Icon(Icons.map_outlined, color: AppColors.primary),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

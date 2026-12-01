@@ -149,7 +149,7 @@ class _AssociarClientesSheetState extends ConsumerState<AssociarClientesSheet> {
         if (nomeRota == null) {
           return const Center(
             child: EmptyState(
-              icone: Icons.route_outlined,
+              icone: Icons.map_outlined,
               titulo: 'Rota não encontrada',
               descricao: 'Ela pode ter sido excluída.',
             ),

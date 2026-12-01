@@ -99,7 +99,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
           // Cadastro de rotas (KAN-45): as rotas organizam a agenda.
           IconButton(
             tooltip: 'Rotas',
-            icon: const Icon(Icons.route_outlined),
+            icon: const Icon(Icons.map_outlined),
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.rotas),
           ),
           const LogoutButton(),

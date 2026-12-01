@@ -104,7 +104,7 @@ class DetalheRotaSheet extends ConsumerWidget {
         height: 240,
         child: Center(
           child: EmptyState(
-            icone: Icons.route_outlined,
+            icone: Icons.map_outlined,
             titulo: 'Rota não encontrada',
             descricao: 'Ela pode ter sido excluída.',
           ),
