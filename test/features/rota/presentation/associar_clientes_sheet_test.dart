@@ -427,9 +427,12 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    final botao = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Associar clientes'),
-    );
+    final botao = tester.widget<FloatingActionButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.person_add_alt_1_outlined),
+          matching: find.byType(FloatingActionButton),
+        ),
+      );
     expect(botao.onPressed, isNull);
   });
 }

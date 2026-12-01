@@ -4,12 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/section_header.dart';
 import '../domain/cadastro_rota.dart';
 import 'rota_form_sheet.dart';
 import 'rota_providers.dart';
+import 'titulo_com_tag.dart';
 
 /// Abre o detalhe da rota: dados, quantidade e nomes dos clientes
 /// associados (somente leitura).
@@ -28,7 +29,7 @@ Future<void> mostrarDetalheRota(
       DetalheRotaSheet(rotaId: rotaId, aoAssociarClientes: aoAssociarClientes),
 );
 
-class DetalheRotaSheet extends ConsumerWidget {
+class DetalheRotaSheet extends ConsumerStatefulWidget {
   const DetalheRotaSheet({
     required this.rotaId,
     this.aoAssociarClientes,
@@ -40,17 +41,19 @@ class DetalheRotaSheet extends ConsumerWidget {
   /// KAN-46 liga este callback; até lá o botão fica desabilitado.
   final VoidCallback? aoAssociarClientes;
 
-  Future<void> _excluir(
-    BuildContext context,
-    WidgetRef ref,
-    ItemRota item,
-  ) async {
+  @override
+  ConsumerState<DetalheRotaSheet> createState() => _DetalheRotaSheetState();
+}
+
+class _DetalheRotaSheetState extends ConsumerState<DetalheRotaSheet> {
+  bool _tentouExcluir = false;
+
+  Future<void> _excluir(ItemRota item) async {
     final navegador = Navigator.of(context);
     final mensageiro = ScaffoldMessenger.of(context);
 
-    final bloqueio = motivoBloqueioExclusaoRota(item.clientes);
-    if (bloqueio != null) {
-      mensageiro.showSnackBar(SnackBar(content: Text(bloqueio)));
+    if (motivoBloqueioExclusaoRota(item.clientes) != null) {
+      setState(() => _tentouExcluir = true);
       return;
     }
     final confirmado = await confirmar(
@@ -60,7 +63,7 @@ class DetalheRotaSheet extends ConsumerWidget {
       textoConfirmar: 'Excluir',
       destrutiva: true,
     );
-    if (!confirmado || !context.mounted) return;
+    if (!confirmado || !mounted) return;
 
     try {
       final sincronizado = await ref
@@ -90,13 +93,13 @@ class DetalheRotaSheet extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     // Em tempo real: renomear ou associar cliente com o detalhe aberto
     // atualiza esta tela.
     final item = ref
         .watch(itensRotaProvider)
         .value
-        ?.where((i) => i.rota.id == rotaId)
+        ?.where((i) => i.rota.id == widget.rotaId)
         .firstOrNull;
 
     if (item == null) {
@@ -123,86 +126,112 @@ class DetalheRotaSheet extends ConsumerWidget {
       expand: false,
       initialChildSize: 0.7,
       maxChildSize: 0.95,
-      builder: (context, scroll) => ListView(
-        controller: scroll,
-        padding: const EdgeInsets.all(AppSpacing.md),
+      builder: (context, scroll) => Stack(
         children: [
-          Text(rota.nome, style: AppTextStyles.sectionTitle),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            '${rota.linhaAtendimento.rotulo} · ${rota.codigo}',
-            style: AppTextStyles.cardSubtitle,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            textoClientesDaRota(item.clientes) ?? 'Clientes: indisponível',
-            style: AppTextStyles.body,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
+          ListView(
+            controller: scroll,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              // Espaço para o botão não cobrir o último cliente.
+              AppSpacing.xl * 3,
+            ),
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => mostrarFormularioRota(context, rota: rota),
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Editar'),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.scoreD,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.xs,
+                      children: [
+                        Text(rota.nome, style: AppTextStyles.screenTitle),
+                        Text(
+                          '${rota.linhaAtendimento.rotulo} · ${rota.codigo}',
+                          style: AppTextStyles.cardSubtitle,
+                        ),
+                      ],
+                    ),
                   ),
-                  onPressed: salvando
-                      ? null
-                      : () => _excluir(context, ref, item),
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Excluir'),
+                  IconButton(
+                    tooltip: 'Editar',
+                    color: AppColors.primaryDark,
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => mostrarFormularioRota(context, rota: rota),
+                  ),
+                  IconButton(
+                    tooltip: 'Excluir',
+                    color: AppColors.statusInadimplente,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: salvando ? null : () => _excluir(item),
+                  ),
+                ],
+              ),
+              if (_tentouExcluir && bloqueio != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    bloqueio,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.statusInadimplente,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.lg),
+              TituloComTag(
+                titulo: 'Clientes da rota',
+                tag: item.clientes?.toString(),
+                estilo: AppTextStyles.sectionTitle,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              clientes.when(
+                data: (lista) {
+                  final nomes = nomesDosClientesDaRota(rota.id, lista);
+                  if (nomes.isEmpty) {
+                    return const EmptyState(
+                      icone: Icons.people_outline,
+                      titulo: 'Nenhum cliente nesta rota',
+                      descricao: 'Os clientes associados aparecem aqui.',
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final nome in nomes)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xs,
+                          ),
+                          child: Text(nome, style: AppTextStyles.body),
+                        ),
+                    ],
+                  );
+                },
+                loading: () => const Center(child: CestaCarregando()),
+                error: (_, _) => const Text(
+                  'Não foi possível carregar os clientes desta rota.',
                 ),
               ),
             ],
           ),
-          if (bloqueio != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(bloqueio, style: AppTextStyles.caption),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          // KAN-46 liga este botão pelo callback [aoAssociarClientes].
-          OutlinedButton.icon(
-            onPressed: aoAssociarClientes,
-            icon: const Icon(Icons.person_add_alt_1_outlined),
-            label: const Text('Associar clientes'),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          const SectionHeader(titulo: 'Clientes da rota'),
-          const SizedBox(height: AppSpacing.sm),
-          clientes.when(
-            data: (lista) {
-              final nomes = nomesDosClientesDaRota(rota.id, lista);
-              if (nomes.isEmpty) {
-                return const EmptyState(
-                  icone: Icons.people_outline,
-                  titulo: 'Nenhum cliente nesta rota',
-                  descricao: 'Os clientes associados aparecem aqui.',
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final nome in nomes)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.xs,
-                      ),
-                      child: Text(nome, style: AppTextStyles.body),
-                    ),
-                ],
-              );
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, _) =>
-                const Text('Não foi possível carregar os clientes desta rota.'),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: AppSpacing.md,
+            child: Center(
+              child: FloatingActionButton(
+                heroTag: null,
+                tooltip: 'Associar clientes',
+                shape: const CircleBorder(),
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.textoContrastante(AppColors.primary),
+                onPressed: widget.aoAssociarClientes,
+                child: const Icon(Icons.person_add_alt_1_outlined),
+              ),
+            ),
           ),
         ],
       ),
