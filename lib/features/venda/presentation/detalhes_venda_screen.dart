@@ -235,35 +235,30 @@ class _Parcelas extends ConsumerWidget {
       children: [
         const SectionHeader(titulo: 'Parcelas'),
         const SizedBox(height: AppSpacing.sm),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: parcelas.when(
-              data: (lista) => Column(
-                children: [
-                  for (final p in lista)
-                    _LinhaParcela(venda: venda, parcela: p),
-                ],
-              ),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) {
-                debugPrint('Erro ao carregar parcelas: $error');
-                return const EmptyState(
-                  icone: Icons.error_outline,
-                  titulo: 'Erro ao carregar parcelas',
-                  descricao: 'Verifique a conexão e abra a venda novamente.',
-                );
-              },
-            ),
+        parcelas.when(
+          data: (lista) => Column(
+            spacing: AppSpacing.sm,
+            children: [
+              for (final p in lista) _CardParcela(venda: venda, parcela: p),
+            ],
           ),
+          loading: () => const Center(child: CestaCarregando()),
+          error: (error, _) {
+            debugPrint('Erro ao carregar parcelas: $error');
+            return const EmptyState(
+              icone: Icons.error_outline,
+              titulo: 'Erro ao carregar parcelas',
+              descricao: 'Verifique a conexão e abra a venda novamente.',
+            );
+          },
         ),
       ],
     );
   }
 }
 
-class _LinhaParcela extends StatelessWidget {
-  const _LinhaParcela({required this.venda, required this.parcela});
+class _CardParcela extends StatelessWidget {
+  const _CardParcela({required this.venda, required this.parcela});
 
   final VendaModel venda;
   final ParcelaModel parcela;
@@ -281,11 +276,41 @@ class _LinhaParcela extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              width: AppSpacing.md * 3,
+              alignment: Alignment.center,
+              color: AppColors.primary,
+              child: Text(
+                '${parcela.numero}ª',
+                style: AppTextStyles.money.copyWith(
+                  color: AppColors.textoContrastante(AppColors.primary),
+                ),
+              ),
+            ),
+            Expanded(child: _conteudo(context)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _conteudo(BuildContext context) {
     final p = parcela;
     final aviso = _aviso;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.xs,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -293,7 +318,7 @@ class _LinhaParcela extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${p.numero}ª · ${formatarData(p.vencimento)}',
+                  formatarData(p.vencimento),
                   style: AppTextStyles.body,
                 ),
               ),
@@ -301,8 +326,40 @@ class _LinhaParcela extends StatelessWidget {
                 const StatusBadge.emDia()
               else if (p.atrasada)
                 const StatusBadge.vencido(),
-              const SizedBox(width: AppSpacing.sm),
-              Text(formatarMoeda(p.valor), style: AppTextStyles.money),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  formatarMoeda(p.valor),
+                  style: AppTextStyles.money,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Registrar pagamento',
+                color: AppColors.primaryDark,
+                icon: const Icon(Icons.payments_outlined),
+                onPressed: p.pago
+                    ? null
+                    : () => registrarPagamentoSheet(
+                        context,
+                        venda: venda,
+                        parcela: p,
+                      ),
+              ),
+              IconButton(
+                tooltip: 'Alterar valor',
+                color: AppColors.primaryDark,
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: p.pago
+                    ? null
+                    : () => alterarValorParcelaSheet(
+                        context,
+                        venda: venda,
+                        parcela: p,
+                      ),
+              ),
             ],
           ),
           if (aviso != null) Text(aviso, style: AppTextStyles.caption),
@@ -334,31 +391,6 @@ class _LinhaParcela extends StatelessWidget {
                 ),
               ],
             ),
-          Wrap(
-            alignment: WrapAlignment.end,
-            children: [
-              TextButton(
-                onPressed: p.pago
-                    ? null
-                    : () => registrarPagamentoSheet(
-                        context,
-                        venda: venda,
-                        parcela: p,
-                      ),
-                child: const Text('Registrar pagamento'),
-              ),
-              TextButton(
-                onPressed: p.pago
-                    ? null
-                    : () => alterarValorParcelaSheet(
-                        context,
-                        venda: venda,
-                        parcela: p,
-                      ),
-                child: const Text('Alterar valor'),
-              ),
-            ],
-          ),
         ],
       ),
     );
