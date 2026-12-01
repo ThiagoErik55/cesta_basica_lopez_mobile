@@ -116,6 +116,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       child: Stack(
         fit: StackFit.passthrough,
         children: [
+          Positioned(
+            top: 0,
+            bottom: 0,
+            right: 0,
+            child: FractionalTranslation(
+              translation: const Offset(0.45, 0),
+              child: Image.asset(
+                'assets/cesta.png',
+                fit: BoxFit.fitHeight,
+                opacity: const AlwaysStoppedAnimation(0.15),
+                excludeFromSemantics: true,
+              ),
+            ),
+          ),
           Padding(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.lg,
