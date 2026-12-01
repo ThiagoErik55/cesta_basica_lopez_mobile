@@ -228,12 +228,10 @@ class _RegistrarPagamentoSheetState
                 erro,
                 style: AppTextStyles.body.copyWith(color: AppColors.scoreD),
               )
-            else if (resultado != null)
+            else if (resultado != null && !resultado.parcelaQuitada)
               Text(
-                resultado.parcelaQuitada
-                    ? 'A parcela será quitada.'
-                    : 'Pagamento parcial: a parcela continua pendente com '
-                          'saldo de ${formatarMoeda(resultado.saldoRestante)}.',
+                'Pagamento parcial: a parcela continua pendente com '
+                'saldo de ${formatarMoeda(resultado.saldoRestante)}.',
                 style: AppTextStyles.body.copyWith(
                   color: AppColors.primaryDark,
                   fontWeight: FontWeight.w600,
