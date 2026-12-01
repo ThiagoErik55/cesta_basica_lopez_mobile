@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../domain/resumo_dia.dart';
 import 'saldo_dia_providers.dart';
@@ -24,7 +25,7 @@ class SaldoDiaSecao extends ConsumerWidget {
       data: (r) => _Resumo(resumo: r),
       loading: () => const Padding(
         padding: EdgeInsets.all(AppSpacing.xl),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: CestaCarregando()),
       ),
       error: (error, _) {
         debugPrint('Erro ao calcular o saldo do dia: $error');

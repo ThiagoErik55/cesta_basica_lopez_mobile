@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cesta_basica_lopez_mobile/core/navigation/app_routes.dart';
+import 'package:cesta_basica_lopez_mobile/core/widgets/cesta_carregando.dart';
 import 'package:cesta_basica_lopez_mobile/features/estoque/domain/controle_estoque.dart';
 import 'package:cesta_basica_lopez_mobile/features/estoque/presentation/estoque_providers.dart';
 import 'package:cesta_basica_lopez_mobile/features/estoque/presentation/estoque_screen.dart';
@@ -143,14 +144,14 @@ void main() {
       );
       expect(_badgeVisivel(tester), isFalse);
       expect(find.textContaining('estoque baixo ou zerado'), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
 
     testWidgets('com erro: sem badge, sem faixa e sem spinner', (tester) async {
       await _abrirProdutos(tester, itens: Stream.error(StateError('falhou')));
       expect(_badgeVisivel(tester), isFalse);
       expect(find.textContaining('estoque baixo ou zerado'), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
 
     testWidgets('"Ver" abre a tela Estoque já filtrada em alertas, na '
@@ -322,7 +323,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text('Erro ao carregar o estoque'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
   });
 

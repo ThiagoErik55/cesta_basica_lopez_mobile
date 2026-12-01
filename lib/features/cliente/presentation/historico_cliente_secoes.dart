@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../venda/domain/historico_financeiro.dart';
@@ -147,7 +148,7 @@ class _SecaoHistorico extends StatelessWidget {
                   ],
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CestaCarregando()),
               error: (e, _) {
                 // Erro comum: índice composto ausente no Firestore (ver
                 // firestore.indexes.json).

@@ -1,4 +1,5 @@
 import 'package:cesta_basica_lopez_mobile/core/domain/enums.dart';
+import 'package:cesta_basica_lopez_mobile/core/widgets/cesta_carregando.dart';
 import 'package:cesta_basica_lopez_mobile/features/estoque/data/movimento_estoque_model.dart';
 import 'package:cesta_basica_lopez_mobile/features/estoque/domain/controle_estoque.dart';
 import 'package:cesta_basica_lopez_mobile/features/estoque/presentation/detalhe_estoque_sheet.dart';
@@ -100,7 +101,7 @@ void main() {
     await _abrir(tester, itens: Stream.error(StateError('falhou')));
     await tester.pump();
     expect(find.text('Erro ao carregar o estoque'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(CestaCarregando), findsNothing);
   });
 
   testWidgets('detalhe lista movimentações e liga "Registrar entrada"', (

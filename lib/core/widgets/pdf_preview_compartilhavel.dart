@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'cesta_carregando.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
@@ -100,7 +101,7 @@ class PdfPreviewCompartilhavel extends ConsumerWidget {
             canChangePageFormat: false,
             canChangeOrientation: false,
             canDebug: false,
-            loadingWidget: const CircularProgressIndicator(),
+            loadingWidget: const CestaCarregando(),
             onError: (context, error) => const Center(
               child: EmptyState(
                 icone: Icons.error_outline,

@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/connection_badge.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/filter_chip_bar.dart';
@@ -59,7 +60,7 @@ class _PromissoriasScreenState extends ConsumerState<PromissoriasScreen> {
       ),
       body: promissorias.when(
         data: _conteudo,
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CestaCarregando()),
         error: (error, _) {
           // Erro comum: índice ausente no Firestore (ver
           // firestore.indexes.json).

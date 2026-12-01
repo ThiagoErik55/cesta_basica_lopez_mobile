@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cesta_basica_lopez_mobile/core/domain/enums.dart';
 import 'package:cesta_basica_lopez_mobile/core/utils/stream_com_cache.dart';
+import 'package:cesta_basica_lopez_mobile/core/widgets/cesta_carregando.dart';
 import 'package:cesta_basica_lopez_mobile/features/cliente/data/cliente_model.dart';
 import 'package:cesta_basica_lopez_mobile/features/rota/data/rota_model.dart';
 import 'package:cesta_basica_lopez_mobile/features/rota/data/rota_repository.dart';
@@ -288,7 +289,7 @@ void main() {
     );
     expect(find.text('Associar clientes · Centro'), findsOneWidget);
     expect(_marcado(tester, 'Beto (sem rota)'), isTrue);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(CestaCarregando), findsNothing);
   });
 
   testWidgets('cliente bloqueado e inadimplente aparecem; excluído não', (
@@ -375,7 +376,7 @@ void main() {
     testWidgets('clientes com erro: mensagem, sem spinner', (tester) async {
       await abrirComStreams(tester, clientes: Stream.error(StateError('x')));
       expect(find.text('Erro ao carregar os clientes'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
 
     testWidgets('clientes sem emissão: carrega, depois cai para erro (sem '
@@ -384,11 +385,11 @@ void main() {
         tester,
         clientes: StreamController<List<ClienteModel>>().stream,
       );
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CestaCarregando), findsOneWidget);
 
       await tester.pump(esperaPadraoAntesDoCache);
       await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
       expect(find.text('Erro ao carregar os clientes'), findsOneWidget);
     });
 

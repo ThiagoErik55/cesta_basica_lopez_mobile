@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/cpf.dart';
+import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/client_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../cliente/data/cliente_model.dart';
@@ -106,7 +107,7 @@ class _SelecionarClienteSheetState
                     ),
                   );
                 },
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CestaCarregando()),
                 error: (error, _) {
                   debugPrint('Erro ao carregar clientes na venda: $error');
                   return const Center(

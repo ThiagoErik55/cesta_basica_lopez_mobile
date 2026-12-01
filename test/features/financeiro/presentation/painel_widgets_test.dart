@@ -1,4 +1,5 @@
 import 'package:cesta_basica_lopez_mobile/core/theme/app_colors.dart';
+import 'package:cesta_basica_lopez_mobile/core/widgets/cesta_carregando.dart';
 import 'package:cesta_basica_lopez_mobile/features/financeiro/domain/agregacao_financeira.dart';
 import 'package:cesta_basica_lopez_mobile/features/financeiro/domain/periodo.dart';
 import 'package:cesta_basica_lopez_mobile/features/financeiro/presentation/painel_financeiro_screen.dart';
@@ -195,7 +196,7 @@ void main() {
 
     testWidgets('carregando mostra o indicador de progresso', (tester) async {
       await tester.pumpWidget(tela(const AsyncLoading()));
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CestaCarregando), findsOneWidget);
     });
 
     testWidgets('erro mostra a mensagem, sem spinner', (tester) async {
@@ -203,7 +204,7 @@ void main() {
         tela(AsyncError(StateError('x'), StackTrace.empty)),
       );
       expect(find.text('Erro ao carregar o painel'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
 
     testWidgets('período sem movimento avisa e zera os indicadores', (

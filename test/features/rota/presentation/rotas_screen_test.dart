@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cesta_basica_lopez_mobile/core/domain/enums.dart';
+import 'package:cesta_basica_lopez_mobile/core/widgets/cesta_carregando.dart';
 import 'package:cesta_basica_lopez_mobile/features/cliente/data/cliente_model.dart';
 import 'package:cesta_basica_lopez_mobile/features/rota/data/rota_model.dart';
 import 'package:cesta_basica_lopez_mobile/features/rota/data/rota_repository.dart';
@@ -108,7 +109,7 @@ void main() {
     testWidgets('sem rotas mostra o EmptyState', (tester) async {
       await _abrir(tester);
       expect(find.text('Nenhuma rota cadastrada'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
 
     testWidgets('busca sem acento e estado "nada encontrado"', (tester) async {
@@ -157,7 +158,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text('Erro ao carregar as rotas'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
 
     testWidgets('sem emissão mostra carregando e não quebra', (tester) async {
@@ -175,7 +176,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CestaCarregando), findsOneWidget);
     });
   });
 

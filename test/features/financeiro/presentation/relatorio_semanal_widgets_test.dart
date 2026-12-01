@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:cesta_basica_lopez_mobile/core/domain/enums.dart';
 import 'package:cesta_basica_lopez_mobile/core/services/compartilhador_pdf.dart';
+import 'package:cesta_basica_lopez_mobile/core/widgets/cesta_carregando.dart';
 import 'package:cesta_basica_lopez_mobile/features/financeiro/domain/periodo.dart';
 import 'package:cesta_basica_lopez_mobile/features/financeiro/domain/relatorio_linha.dart';
 import 'package:cesta_basica_lopez_mobile/features/financeiro/domain/semana.dart';
@@ -269,7 +270,7 @@ void main() {
   group('RelatorioSemanalScreen', () {
     testWidgets('carregando mostra o indicador, sem tabela', (tester) async {
       await tester.pumpWidget(_tela(const AsyncLoading()));
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CestaCarregando), findsOneWidget);
       expect(find.byType(RelatorioTabela), findsNothing);
     });
 
@@ -278,7 +279,7 @@ void main() {
         _tela(AsyncError(StateError('x'), StackTrace.empty)),
       );
       expect(find.text('Erro ao carregar o relatório'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
 
     testWidgets('dados: vendedor, tabela, despesas gerais e lucro líquido', (

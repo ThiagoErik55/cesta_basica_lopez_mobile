@@ -1,3 +1,4 @@
+import '../../../core/widgets/cesta_carregando.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -117,7 +118,7 @@ class _EstoqueScreenState extends ConsumerState<EstoqueScreen> {
       ),
       body: itens.when(
         data: (todos) => _conteudo(todos, filtro),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CestaCarregando()),
         error: (error, _) {
           debugPrint('Erro ao carregar estoque: $error');
           return const Center(

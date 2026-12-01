@@ -1,3 +1,4 @@
+import '../../../core/widgets/cesta_carregando.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -78,7 +79,7 @@ class _RotasScreenState extends ConsumerState<RotasScreen> {
       ),
       body: itens.when(
         data: (todas) => _conteudo(todas, termo),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CestaCarregando()),
         error: (error, _) {
           debugPrint('Erro ao carregar rotas: $error');
           return const Center(

@@ -1,3 +1,4 @@
+import '../../../core/widgets/cesta_carregando.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -120,7 +121,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
           Expanded(
             child: agenda.when(
               data: (dados) => _conteudo(dados, selecao),
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CestaCarregando()),
               error: (error, _) {
                 debugPrint('Erro ao carregar a agenda: $error');
                 return const Center(

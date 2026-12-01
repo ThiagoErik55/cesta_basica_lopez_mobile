@@ -1,3 +1,4 @@
+import '../../../core/widgets/cesta_carregando.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -67,7 +68,7 @@ class _RecomendacoesSheetState extends ConsumerState<RecomendacoesSheet> {
       initialChildSize: 0.9,
       maxChildSize: 0.95,
       builder: (context, scroll) => recomendacoes.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CestaCarregando()),
         error: (error, _) => const Center(
           child: EmptyState(
             icone: Icons.error_outline,

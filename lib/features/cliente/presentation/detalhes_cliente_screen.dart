@@ -5,6 +5,7 @@ import '../../../core/navigation/app_routes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/connection_badge.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -67,7 +68,7 @@ class DetalhesClienteScreen extends ConsumerWidget {
                 ),
               )
             : _Detalhes(cliente: c),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CestaCarregando()),
         error: (error, stackTrace) {
           debugPrint('Erro ao carregar cliente $clienteId: $error');
           return const Center(
