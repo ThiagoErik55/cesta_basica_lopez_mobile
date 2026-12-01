@@ -8,6 +8,8 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../produto/presentation/composicao_cesta_provider.dart';
+import '../../produto/presentation/composicao_cesta_secao.dart';
 import '../../venda/presentation/pos_venda_providers.dart';
 import '../data/movimento_estoque_model.dart';
 import '../domain/controle_estoque.dart';
@@ -54,6 +56,7 @@ class DetalheEstoqueSheet extends ConsumerWidget {
         item;
     final p = atual.produto;
     final movimentos = ref.watch(movimentosDoProdutoProvider(p.id));
+    final itensCesta = ref.watch(composicaoCestaProvider(p.id));
 
     return DraggableScrollableSheet(
       expand: false,
@@ -105,6 +108,10 @@ class DetalheEstoqueSheet extends ConsumerWidget {
             icon: const Icon(Icons.add),
             label: const Text('Registrar entrada'),
           ),
+          if (itensCesta.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            ComposicaoCestaSecao(itens: itensCesta),
+          ],
           const SizedBox(height: AppSpacing.lg),
           const SectionHeader(titulo: 'Movimentações'),
           const SizedBox(height: AppSpacing.sm),
