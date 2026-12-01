@@ -17,15 +17,15 @@ class SeletorPeriodo extends ConsumerWidget {
   Future<void> _personalizar(BuildContext context, WidgetRef ref) async {
     final atual = ref.read(periodoFinanceiroProvider);
     final hoje = DateTime.now();
-    final escolhido = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(hoje.year - 2, hoje.month, hoje.day),
-      lastDate: hoje,
-      initialDateRange: DateTimeRange(
+    final escolhido = await mostrarCalendarioPeriodo(
+      context,
+      primeiraData: DateTime(hoje.year - 2, hoje.month, hoje.day),
+      ultimaData: hoje,
+      periodoInicial: DateTimeRange(
         start: atual.inicio,
         end: atual.ultimoDia.isAfter(hoje) ? hoje : atual.ultimoDia,
       ),
-      helpText: 'Escolha o período',
+      titulo: 'Escolha o período',
     );
     if (escolhido == null || !context.mounted) return;
     ref
@@ -52,9 +52,9 @@ class SeletorPeriodo extends ConsumerWidget {
         : '${formatarData(periodo.inicio)} a ${formatarData(periodo.ultimoDia)}';
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         FilterChipBar<TipoPeriodo>(
+          centralizado: true,
           opcoes: const [
             OpcaoFiltro('Hoje', TipoPeriodo.hoje),
             OpcaoFiltro('Semana', TipoPeriodo.semana),
