@@ -10,6 +10,7 @@ import '../../../core/widgets/connection_badge.dart';
 import '../../../core/widgets/primary_button.dart';
 import 'auth_provider.dart';
 
+const double _recuoCard = 5;
 const double _larguraLogo = 280;
 
 final _regexEmail = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -70,91 +71,173 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final carregando = estadoLogin.isLoading;
 
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Form(
-            key: _formKey,
+      body: CustomScrollView(
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Align(
-                  alignment: Alignment.topCenter,
-                  child: ConnectionBadge(),
+                const Expanded(
+                  child: SafeArea(bottom: false, child: _Apresentacao()),
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                Center(
-                  child: Image.asset(
-                    'assets/logo.png',
-                    width: _larguraLogo,
-                    semanticLabel: 'Cesta Básica Lopez',
-                    filterQuality: FilterQuality.high,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Venda porta a porta, direto do seu bolso',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                TextFormField(
-                  controller: _emailController,
-                  enabled: !carregando,
-                  autocorrect: false,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'E-mail'),
-                  validator: _validarEmail,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _senhaController,
-                  enabled: !carregando,
-                  obscureText: !_senhaVisivel,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _entrar(),
-                  decoration: InputDecoration(
-                    labelText: 'Senha',
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _senhaVisivel
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                      ),
-                      onPressed: carregando
-                          ? null
-                          : () =>
-                                setState(() => _senhaVisivel = !_senhaVisivel),
-                    ),
-                  ),
-                  validator: _validarSenha,
-                ),
-                if (estadoLogin.hasError) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    _traduzirErroLogin(estadoLogin.error!, online: online),
-                    style: AppTextStyles.body.copyWith(color: AppColors.scoreD),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.lg),
-                PrimaryButton(
-                  texto: 'Entrar',
+                _cardFormulario(
+                  context,
                   carregando: carregando,
-                  onPressed: _entrar,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                const Text(
-                  'Linhas de atendimento: Toledo e Regional',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.caption,
+                  erro: estadoLogin.hasError
+                      ? _traduzirErroLogin(estadoLogin.error!, online: online)
+                      : null,
                 ),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cardFormulario(
+    BuildContext context, {
+    required bool carregando,
+    required String? erro,
+  }) {
+    const fundo = AppColors.primary;
+    final texto = AppColors.textoContrastante(fundo);
+    final tema = Theme.of(context);
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: _recuoCard),
+      clipBehavior: Clip.antiAlias,
+      decoration: const BoxDecoration(
+        color: fundo,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.xl),
         ),
+      ),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xl * 2,
+              AppSpacing.lg,
+              AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
+            ),
+            child: Theme(
+              data: tema.copyWith(
+                elevatedButtonTheme: ElevatedButtonThemeData(
+                  style: tema.elevatedButtonTheme.style?.copyWith(
+                    backgroundColor: const WidgetStatePropertyAll(
+                      AppColors.primaryDark,
+                    ),
+                  ),
+                ),
+                inputDecorationTheme: tema.inputDecorationTheme.copyWith(
+                  floatingLabelBehavior: FloatingLabelBehavior.never,
+                  errorStyle: AppTextStyles.badge.copyWith(color: texto),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    borderSide: const BorderSide(
+                      color: AppColors.primaryDark,
+                      width: 2,
+                    ),
+                  ),
+                ),
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      controller: _emailController,
+                      enabled: !carregando,
+                      autocorrect: false,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(labelText: 'E-mail'),
+                      validator: _validarEmail,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _senhaController,
+                      enabled: !carregando,
+                      obscureText: !_senhaVisivel,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _entrar(),
+                      decoration: InputDecoration(
+                        labelText: 'Senha',
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _senhaVisivel
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                          onPressed: carregando
+                              ? null
+                              : () => setState(
+                                  () => _senhaVisivel = !_senhaVisivel,
+                                ),
+                        ),
+                      ),
+                      validator: _validarSenha,
+                    ),
+                    if (erro != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        erro,
+                        style: AppTextStyles.cardTitle.copyWith(color: texto),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.xl),
+                    PrimaryButton(
+                      texto: 'Entrar',
+                      carregando: carregando,
+                      onPressed: _entrar,
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(
+                      'Linhas de atendimento: Toledo e Regional',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.caption.copyWith(color: texto),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Apresentacao extends StatelessWidget {
+  const _Apresentacao();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        children: [
+          const ConnectionBadge(),
+          const Spacer(),
+          Image.asset(
+            'assets/logo.png',
+            width: _larguraLogo,
+            semanticLabel: 'Cesta Básica Lopez',
+            filterQuality: FilterQuality.high,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Venda porta a porta, direto do seu bolso',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+          ),
+          const Spacer(),
+        ],
       ),
     );
   }
