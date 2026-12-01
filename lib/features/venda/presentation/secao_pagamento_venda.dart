@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/calendario.dart';
 import '../../../core/widgets/section_header.dart';
 import '../data/parcela_model.dart';
 import '../domain/calculo_parcelas.dart';
@@ -125,12 +126,12 @@ class _ConfiguracaoParcelas extends ConsumerWidget {
 
   Future<void> _escolherData(BuildContext context, WidgetRef ref) async {
     final hoje = DateTime.now();
-    final data = await showDatePicker(
-      context: context,
-      initialDate: venda.primeiroVencimento,
-      firstDate: DateTime(hoje.year, hoje.month, hoje.day),
-      lastDate: DateTime(hoje.year + 1, hoje.month, hoje.day),
-      helpText: 'Primeiro vencimento',
+    final data = await mostrarCalendario(
+      context,
+      dataInicial: venda.primeiroVencimento,
+      primeiraData: DateTime(hoje.year, hoje.month, hoje.day),
+      ultimaData: DateTime(hoje.year + 1, hoje.month, hoje.day),
+      titulo: 'Primeiro vencimento',
     );
     if (data != null) {
       ref.read(novaVendaProvider.notifier).definirPrimeiroVencimento(data);

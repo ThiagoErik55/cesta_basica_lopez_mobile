@@ -318,7 +318,7 @@ void main() {
     await tester.tap(find.text('Hoje · toque para escolher'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('20'));
-    await tester.tap(find.text('OK'));
+    await tester.tap(find.byTooltip('Salvar'));
     await tester.pumpAndSettle();
     await _bombear(tester);
     expect(find.text('Sexta, 20/11/2026'), findsOneWidget);

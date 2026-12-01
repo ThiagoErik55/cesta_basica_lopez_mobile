@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/calendario.dart';
 import '../domain/semana.dart';
 import 'relatorio_semanal_providers.dart';
 
@@ -16,12 +17,12 @@ class SeletorSemana extends ConsumerWidget {
   Future<void> _escolherData(BuildContext context, WidgetRef ref) async {
     final semana = ref.read(semanaRelatorioProvider);
     final hoje = DateTime.now();
-    final data = await showDatePicker(
-      context: context,
-      initialDate: semana.inicio.isAfter(hoje) ? hoje : semana.inicio,
-      firstDate: DateTime(hoje.year - 2, hoje.month, hoje.day),
-      lastDate: hoje,
-      helpText: 'Escolha um dia da semana',
+    final data = await mostrarCalendario(
+      context,
+      dataInicial: semana.inicio.isAfter(hoje) ? hoje : semana.inicio,
+      primeiraData: DateTime(hoje.year - 2, hoje.month, hoje.day),
+      ultimaData: hoje,
+      titulo: 'Escolha um dia da semana',
     );
     if (data == null) return;
     ref.read(semanaRelatorioProvider.notifier).escolherData(data);

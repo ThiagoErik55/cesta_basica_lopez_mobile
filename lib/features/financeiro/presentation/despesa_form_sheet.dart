@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
 import '../../../core/utils/mascaras.dart';
+import '../../../core/widgets/calendario.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../data/despesa_model.dart';
 import '../domain/dia.dart';
@@ -58,12 +59,12 @@ class _DespesaFormSheetState extends ConsumerState<DespesaFormSheet> {
 
   Future<void> _escolherData() async {
     final hoje = inicioDoDia(DateTime.now());
-    final escolhida = await showDatePicker(
-      context: context,
-      initialDate: _data.isAfter(hoje) ? hoje : _data,
-      firstDate: DateTime(hoje.year - 1, hoje.month, hoje.day),
-      lastDate: hoje,
-      helpText: 'Data da despesa',
+    final escolhida = await mostrarCalendario(
+      context,
+      dataInicial: _data.isAfter(hoje) ? hoje : _data,
+      primeiraData: DateTime(hoje.year - 1, hoje.month, hoje.day),
+      ultimaData: hoje,
+      titulo: 'Data da despesa',
     );
     if (escolhida != null) setState(() => _data = escolhida);
   }

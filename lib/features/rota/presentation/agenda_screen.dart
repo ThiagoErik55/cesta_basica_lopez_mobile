@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/calendario.dart';
 import '../../../core/widgets/client_card.dart';
 import '../../../core/widgets/connection_badge.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -72,12 +73,12 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   Future<void> _escolherData() async {
     final selecao = ref.read(selecaoAgendaProvider);
     final hoje = soData(ref.read(agendaRelogioProvider)());
-    final escolhida = await showDatePicker(
-      context: context,
-      initialDate: selecao.data,
-      firstDate: DateTime(hoje.year - 2),
-      lastDate: DateTime(hoje.year + 2, 12, 31),
-      helpText: 'Data da agenda',
+    final escolhida = await mostrarCalendario(
+      context,
+      dataInicial: selecao.data,
+      primeiraData: DateTime(hoje.year - 2),
+      ultimaData: DateTime(hoje.year + 2, 12, 31),
+      titulo: 'Data da agenda',
     );
     if (escolhida != null && mounted) {
       ref.read(selecaoAgendaProvider.notifier).escolherData(escolhida);

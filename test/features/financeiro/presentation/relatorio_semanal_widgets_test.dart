@@ -259,7 +259,7 @@ void main() {
       // Escolhe o dia 1 do mês corrente (nunca é futuro).
       final hoje = DateTime.now();
       await tester.tap(find.text('1').first);
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.byTooltip('Salvar'));
       await tester.pumpAndSettle();
       final escolhida = c.read(semanaRelatorioProvider);
       expect(escolhida.contem(DateTime(hoje.year, hoje.month, 1)), isTrue);

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/calendario.dart';
 import '../../../core/widgets/filter_chip_bar.dart';
 import '../domain/periodo.dart';
 import 'periodo_financeiro_provider.dart';
