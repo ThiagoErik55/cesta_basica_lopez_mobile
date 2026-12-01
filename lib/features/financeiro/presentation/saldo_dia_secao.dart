@@ -51,7 +51,7 @@ class _Resumo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _CardVendas(resumo: r),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,7 +62,7 @@ class _Resumo extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         _Detalhamento(resumo: r),
         if (r.itensSemCusto > 0) ...[
           const SizedBox(height: AppSpacing.sm),
