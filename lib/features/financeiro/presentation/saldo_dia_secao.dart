@@ -135,6 +135,10 @@ class _CardDespesas extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = resumo;
     return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        side: const BorderSide(color: AppColors.primary, width: 1.5),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.despesas),
@@ -189,11 +193,6 @@ class _CardSaldo extends StatelessWidget {
           Text(
             formatarMoeda(saldo),
             style: AppTextStyles.money.copyWith(color: texto),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            saldo < 0 ? 'Despesas maiores que o lucro' : 'Lucro − despesas',
-            style: AppTextStyles.caption.copyWith(color: texto),
           ),
         ],
       ),
