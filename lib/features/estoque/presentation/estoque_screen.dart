@@ -414,7 +414,6 @@ class _CardEstoque extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = item.produto;
-    final textoFalta = textoFaltaParaMinimo(item);
     return ProductCard(
       produto: p,
       onTap: () => mostrarDetalheEstoque(
@@ -430,25 +429,6 @@ class _CardEstoque extends StatelessWidget {
           '${p.categoria.isEmpty ? 'Sem categoria' : p.categoria} · '
           'mín. ${p.estoqueMinimo}',
           style: AppTextStyles.cardSubtitle,
-        ),
-        if (textoFalta != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            textoFalta,
-            style: AppTextStyles.caption.copyWith(
-              color: AppColors.statusInadimplente,
-            ),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Preço ${formatarMoeda(p.preco)} · custo ${formatarMoeda(p.custoAtual)}',
-          style: AppTextStyles.cardSubtitle,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Em estoque ${formatarMoeda(item.valorEmEstoque)}',
-          style: AppTextStyles.caption,
         ),
       ],
     );

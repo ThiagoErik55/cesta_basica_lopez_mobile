@@ -178,11 +178,10 @@ void main() {
       expect(y('Sal'), lessThan(y('Açúcar')));
       expect(y('Açúcar'), lessThan(y('Feijão')));
 
-      // O chip "Alertas" é o selecionado.
-      final chip = tester.widget<ChoiceChip>(
-        find.widgetWithText(ChoiceChip, 'Alertas'),
-      );
-      expect(chip.selected, isTrue);
+      final filtro = ProviderScope.containerOf(
+        tester.element(find.byType(EstoqueScreen)),
+      ).read(filtroEstoqueProvider);
+      expect(filtro.apenasAlertas, isTrue);
     });
 
     testWidgets('o ícone do estoque abre a tela sem filtro', (tester) async {
@@ -196,10 +195,11 @@ void main() {
 
       expect(find.text('Arroz'), findsOneWidget);
       expect(find.text('Feijão'), findsOneWidget);
-      final chip = tester.widget<ChoiceChip>(
-        find.widgetWithText(ChoiceChip, 'Todos'),
-      );
-      expect(chip.selected, isTrue);
+      final filtro = ProviderScope.containerOf(
+        tester.element(find.byType(EstoqueScreen)),
+      ).read(filtroEstoqueProvider);
+      expect(filtro.apenasAlertas, isFalse);
+      expect(filtro.situacao, isNull);
     });
   });
 
@@ -226,7 +226,7 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('chip Alertas filtra baixo + sem estoque + negativo e '
+    testWidgets('filtro Alertas mostra baixo + sem estoque + negativo e '
         'ordena por gravidade', (tester) async {
       await abrir(tester, [
         _p('Arroz', 50),
@@ -234,11 +234,7 @@ void main() {
         _p('Açúcar', 0),
         _p('Sal', -2),
         _p('Café', 2),
-      ]);
-      expect(find.text('Arroz'), findsOneWidget);
-
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Alertas'));
-      await tester.pump();
+      ], apenasAlertas: true);
 
       expect(find.text('Arroz'), findsNothing);
       double y(String nome) => tester.getTopLeft(find.text(nome)).dy;
@@ -248,7 +244,7 @@ void main() {
       expect(y('Café'), lessThan(y('Feijão')));
     });
 
-    testWidgets('cada alerta mostra quanto falta para o mínimo', (
+    testWidgets('cada alerta mostra o saldo, sem o texto de falta', (
       tester,
     ) async {
       await abrir(tester, [
@@ -257,14 +253,9 @@ void main() {
         _p('Arroz', 50),
       ], apenasAlertas: true);
 
-      expect(find.text('Faltam 5 un. para o mínimo (10)'), findsOneWidget);
-      expect(find.text('Faltam 13 un. para o mínimo (10)'), findsOneWidget);
-    });
-
-    testWidgets('no limite do mínimo aparece sem "faltam 0"', (tester) async {
-      await abrir(tester, [_p('Feijão', 10)], apenasAlertas: true);
-      expect(find.text('No limite do mínimo'), findsOneWidget);
-      expect(find.textContaining('Faltam 0'), findsNothing);
+      expect(find.text('5'), findsOneWidget);
+      expect(find.text('-3'), findsOneWidget);
+      expect(find.textContaining('Faltam'), findsNothing);
     });
 
     testWidgets('sem alertas, o filtro mostra a mensagem de tudo certo', (
@@ -283,23 +274,44 @@ void main() {
       expect(find.text('Nenhum produto encontrado'), findsOneWidget);
     });
 
-    testWidgets('trocar de chip tira o filtro de alertas', (tester) async {
+    testWidgets('o card Produtos tira o filtro de alertas', (tester) async {
       await abrir(tester, [
         _p('Arroz', 50),
         _p('Feijão', 5),
       ], apenasAlertas: true);
       expect(find.text('Arroz'), findsNothing);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Todos'));
+      await tester.tap(find.text('Produtos'));
       await tester.pump();
       expect(find.text('Arroz'), findsOneWidget);
+    });
+
+    testWidgets('os cards Baixo e Sem estoque filtram a lista', (tester) async {
+      await abrir(tester, [_p('Arroz', 50), _p('Feijão', 5), _p('Sal', 0)]);
+
+      await tester.tap(find.text('Baixo'));
+      await tester.pump();
+      expect(find.text('Feijão'), findsOneWidget);
+      expect(find.text('Arroz'), findsNothing);
+      expect(find.text('Sal'), findsNothing);
+
+      await tester.tap(find.text('Sem estoque'));
+      await tester.pump();
+      expect(find.text('Sal'), findsOneWidget);
+      expect(find.text('Feijão'), findsNothing);
+
+      await tester.tap(find.text('Produtos'));
+      await tester.pump();
+      expect(find.text('Arroz'), findsOneWidget);
+      expect(find.text('Feijão'), findsOneWidget);
+      expect(find.text('Sal'), findsOneWidget);
     });
 
     testWidgets('as listas dos outros filtros mantêm a ordem da KAN-41', (
       tester,
     ) async {
       await abrir(tester, [_p('Zeta', 1), _p('Alfa', 9)]);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Baixo'));
+      await tester.tap(find.text('Baixo'));
       await tester.pump();
       double y(String nome) => tester.getTopLeft(find.text(nome)).dy;
       // Mesmo grupo: por nome (Alfa antes de Zeta), não por gravidade.
