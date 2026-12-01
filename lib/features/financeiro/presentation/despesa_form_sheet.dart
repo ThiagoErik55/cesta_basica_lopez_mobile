@@ -12,6 +12,7 @@ import '../data/despesa_model.dart';
 import '../domain/dia.dart';
 import '../domain/formulario_despesa.dart';
 import 'despesa_providers.dart';
+import 'sugestoes_despesa_grade.dart';
 
 /// Abre o lançamento de despesa (KAN-50). Com [despesa], edita a
 /// existente; sem ela, cria uma nova no [dia] informado.
@@ -132,20 +133,9 @@ class _DespesaFormSheetState extends ConsumerState<DespesaFormSheet> {
               style: AppTextStyles.sectionTitle,
             ),
             const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (final sugestao in sugestoesDespesa)
-                  ActionChip(
-                    label: Text(sugestao),
-                    backgroundColor: AppColors.surface,
-                    side: const BorderSide(color: AppColors.border),
-                    onPressed: () => setState(() {
-                      _descricao.text = sugestao;
-                    }),
-                  ),
-              ],
+            SugestoesDespesaGrade(
+              onEscolher: (sugestao) =>
+                  setState(() => _descricao.text = sugestao),
             ),
             const SizedBox(height: AppSpacing.md),
             TextField(
