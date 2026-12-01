@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/connection_badge.dart';
-import '../../../core/widgets/primary_button.dart';
 import 'auth_provider.dart';
 
 const double _recuoCard = 5;
@@ -126,13 +125,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             child: Theme(
               data: tema.copyWith(
-                elevatedButtonTheme: ElevatedButtonThemeData(
-                  style: tema.elevatedButtonTheme.style?.copyWith(
-                    backgroundColor: const WidgetStatePropertyAll(
-                      AppColors.primaryDark,
-                    ),
-                  ),
-                ),
                 inputDecorationTheme: tema.inputDecorationTheme.copyWith(
                   floatingLabelBehavior: FloatingLabelBehavior.never,
                   errorStyle: AppTextStyles.badge.copyWith(color: texto),
@@ -191,10 +183,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ],
                     const SizedBox(height: AppSpacing.xl),
-                    PrimaryButton(
-                      texto: 'Entrar',
-                      carregando: carregando,
-                      onPressed: _entrar,
+                    Center(
+                      child: _BotaoEntrar(
+                        carregando: carregando,
+                        onPressed: _entrar,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     Text(
@@ -238,6 +231,70 @@ class _Apresentacao extends StatelessWidget {
           ),
           const Spacer(),
         ],
+      ),
+    );
+  }
+}
+
+class _BotaoEntrar extends StatelessWidget {
+  const _BotaoEntrar({required this.carregando, required this.onPressed});
+
+  final bool carregando;
+  final VoidCallback onPressed;
+
+  static const double _circulo = AppSpacing.xl + AppSpacing.sm;
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = AppColors.textoContrastante(AppColors.primary);
+    return Semantics(
+      button: true,
+      enabled: !carregando,
+      child: Material(
+        color: AppColors.surface,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: carregando ? null : onPressed,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xs,
+              AppSpacing.xs,
+              AppSpacing.xs,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.lg,
+              children: [
+                Text(
+                  'Entrar',
+                  style: AppTextStyles.button.copyWith(
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+                Container(
+                  width: _circulo,
+                  height: _circulo,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: carregando
+                      ? SizedBox.square(
+                          dimension: AppSpacing.md,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: cor,
+                          ),
+                        )
+                      : Icon(Icons.arrow_forward, color: cor),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
