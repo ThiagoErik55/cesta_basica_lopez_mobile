@@ -7,7 +7,10 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../cliente/data/cliente_model.dart';
 import '../domain/cadastro_rota.dart';
+import 'mapa_rota.dart';
+import 'mapa_rota_providers.dart';
 import 'rota_form_sheet.dart';
 import 'rota_providers.dart';
 import 'titulo_com_tag.dart';
@@ -117,6 +120,13 @@ class _DetalheRotaSheetState extends ConsumerState<DetalheRotaSheet> {
 
     final rota = item.rota;
     final clientes = ref.watch(clientesDasRotasProvider);
+    final posicoes = ref.watch(posicaoClientesProvider);
+    final pontos = <PontoCliente>[
+      for (final c in clientes.value ?? const <ClienteModel>[])
+        if (posicoes[c.id] case final posicao?
+            when !c.deleted && c.rotaId == rota.id)
+          (nome: c.nome, posicao: posicao),
+    ];
     // Observado para o provider (autoDispose) continuar vivo durante a
     // exclusão, e para bloquear toques repetidos enquanto grava.
     final salvando = ref.watch(salvarRotaProvider).isLoading;
@@ -179,6 +189,10 @@ class _DetalheRotaSheetState extends ConsumerState<DetalheRotaSheet> {
                     ),
                   ),
                 ),
+              ],
+              if (pontos.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                MapaRota(pontos: pontos),
               ],
               const SizedBox(height: AppSpacing.lg),
               TituloComTag(
