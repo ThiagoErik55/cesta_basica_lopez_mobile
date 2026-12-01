@@ -20,20 +20,24 @@ class FilterChipBar<T> extends StatelessWidget {
     required this.opcoes,
     required this.selecionado,
     required this.onSelecionar,
+    this.centralizado = false,
+    this.margem = AppSpacing.md,
     super.key,
   });
 
   final List<OpcaoFiltro<T>> opcoes;
   final T? selecionado;
   final ValueChanged<T?> onSelecionar;
+  final bool centralizado;
+  final double margem;
 
   @override
   Widget build(BuildContext context) {
     final corTextoSelecionado = AppColors.textoContrastante(AppColors.primary);
 
-    return SingleChildScrollView(
+    final barra = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      padding: EdgeInsets.symmetric(horizontal: margem),
       child: Row(
         children: [
           for (final opcao in opcoes) ...[
@@ -54,10 +58,12 @@ class FilterChipBar<T> extends StatelessWidget {
                     : AppColors.textPrimary,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            if (!centralizado || opcao != opcoes.last)
+              const SizedBox(width: AppSpacing.sm),
           ],
         ],
       ),
     );
+    return centralizado ? Center(heightFactor: 1, child: barra) : barra;
   }
 }

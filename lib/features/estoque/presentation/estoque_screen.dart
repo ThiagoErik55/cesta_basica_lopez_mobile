@@ -1,3 +1,4 @@
+import '../../../core/widgets/cesta_carregando.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -15,7 +16,6 @@ import '../domain/controle_estoque.dart';
 import 'detalhe_estoque_sheet.dart';
 import 'estoque_providers.dart';
 import 'registrar_entrada_sheet.dart';
-import 'selo_situacao_estoque.dart';
 
 /// Argumento de rota de `AppRoutes.estoque` (KAN-44).
 class EstoqueRotaArgs {
@@ -107,17 +107,18 @@ class _EstoqueScreenState extends ConsumerState<EstoqueScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: FloatingActionButton(
         heroTag: 'registrarEntrada',
+        tooltip: 'Registrar entrada',
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textoContrastante(AppColors.primary),
         onPressed: () => registrarEntradaSheet(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Registrar entrada'),
+        child: const Icon(Icons.add),
       ),
       body: itens.when(
         data: (todos) => _conteudo(todos, filtro),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CestaCarregando()),
         error: (error, _) {
           debugPrint('Erro ao carregar estoque: $error');
           return const Center(
@@ -163,7 +164,11 @@ class _EstoqueScreenState extends ConsumerState<EstoqueScreen> {
         // O resumo considera todos os produtos, não só os filtrados.
         Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
-          child: _Resumo(resumo: resumirEstoque(todos)),
+          child: _Resumo(
+            resumo: resumirEstoque(todos),
+            filtro: filtro,
+            onFiltrar: notificador.filtrarPorSituacao,
+          ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -192,22 +197,7 @@ class _EstoqueScreenState extends ConsumerState<EstoqueScreen> {
             ),
           ),
         ),
-        FilterChipBar<_FiltroRapido>(
-          opcoes: const [
-            OpcaoFiltro('Todos', null),
-            OpcaoFiltro('Alertas', _FiltroRapido.alertas),
-            OpcaoFiltro('Normal', _FiltroRapido.normal),
-            OpcaoFiltro('Baixo', _FiltroRapido.baixo),
-            OpcaoFiltro('Sem estoque', _FiltroRapido.semEstoque),
-          ],
-          selecionado: _FiltroRapido.de(filtro),
-          onSelecionar: (opcao) => switch (opcao) {
-            _FiltroRapido.alertas => notificador.filtrarAlertas(),
-            _ => notificador.filtrarPorSituacao(opcao?.situacao),
-          },
-        ),
-        if (categorias.length > 1) ...[
-          const SizedBox(height: AppSpacing.sm),
+        if (categorias.length > 1)
           FilterChipBar<String>(
             opcoes: [
               const OpcaoFiltro('Todas as categorias', null),
@@ -216,7 +206,6 @@ class _EstoqueScreenState extends ConsumerState<EstoqueScreen> {
             selecionado: filtro.categoria,
             onSelecionar: notificador.filtrarPorCategoria,
           ),
-        ],
         const SizedBox(height: AppSpacing.sm),
         Expanded(
           child: itens.isEmpty
@@ -262,90 +251,157 @@ bool _semAlertas(FiltroEstoque filtro) =>
     filtro.termo.trim().isEmpty &&
     filtro.categoria == null;
 
-/// Chips de situação da barra de filtros: os da KAN-41 mais "Alertas".
-enum _FiltroRapido {
-  alertas(null),
-  normal(SituacaoEstoque.normal),
-  baixo(SituacaoEstoque.baixo),
-  semEstoque(SituacaoEstoque.semEstoque);
-
-  const _FiltroRapido(this.situacao);
-
-  final SituacaoEstoque? situacao;
-
-  static _FiltroRapido? de(FiltroEstoque filtro) {
-    if (filtro.apenasAlertas) return alertas;
-    return switch (filtro.situacao) {
-      SituacaoEstoque.normal => normal,
-      SituacaoEstoque.baixo => baixo,
-      SituacaoEstoque.semEstoque => semEstoque,
-      null => null,
-    };
-  }
-}
-
 class _Resumo extends StatelessWidget {
-  const _Resumo({required this.resumo});
+  const _Resumo({
+    required this.resumo,
+    required this.filtro,
+    required this.onFiltrar,
+  });
 
   final ResumoEstoque resumo;
+  final FiltroEstoque filtro;
+  final ValueChanged<SituacaoEstoque?> onFiltrar;
+
+  /// Alertas reúne estoque baixo e sem estoque (KAN-44).
+  bool _selecionado(SituacaoEstoque? situacao) =>
+      filtro.apenasAlertas ? situacao != null : filtro.situacao == situacao;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    const destaque = AppColors.primaryDark;
+    final textoDestaque = AppColors.textoContrastante(destaque);
+    return Column(
+      spacing: AppSpacing.sm,
+      children: [
+        Card(
+          color: destaque,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              spacing: AppSpacing.sm,
               children: [
-                _Total(rotulo: 'Produtos', valor: '${resumo.totalProdutos}'),
-                _Total(
-                  rotulo: 'Valor em estoque',
-                  valor: formatarMoeda(resumo.valorTotal),
+                Expanded(
+                  child: Text(
+                    'Valor em estoque',
+                    style: AppTextStyles.body.copyWith(color: textoDestaque),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      formatarMoeda(resumo.valorTotal),
+                      style: AppTextStyles.moneyLarge.copyWith(
+                        color: textoDestaque,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Total(
-                  rotulo: 'Sem estoque',
-                  valor: '${resumo.semEstoque}',
-                  cor: resumo.semEstoque > 0 ? AppColors.scoreD : null,
-                ),
-                _Total(
-                  rotulo: 'Estoque baixo',
-                  valor: '${resumo.estoqueBaixo}',
-                  cor: resumo.estoqueBaixo > 0 ? AppColors.scoreC : null,
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
-      ),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
+            children: [
+              _Total(
+                icone: Icons.inventory_2_outlined,
+                rotulo: 'Produtos',
+                valor: resumo.totalProdutos,
+                selecionado: _selecionado(null),
+                onTap: () => onFiltrar(null),
+              ),
+              _Total(
+                icone: Icons.arrow_circle_down,
+                rotulo: 'Baixo',
+                valor: resumo.estoqueBaixo,
+                selecionado: _selecionado(SituacaoEstoque.baixo),
+                onTap: () => onFiltrar(SituacaoEstoque.baixo),
+              ),
+              _Total(
+                icone: Icons.warning_rounded,
+                rotulo: 'Sem estoque',
+                valor: resumo.semEstoque,
+                selecionado: _selecionado(SituacaoEstoque.semEstoque),
+                onTap: () => onFiltrar(SituacaoEstoque.semEstoque),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _Total extends StatelessWidget {
-  const _Total({required this.rotulo, required this.valor, this.cor});
+  const _Total({
+    required this.icone,
+    required this.rotulo,
+    required this.valor,
+    required this.selecionado,
+    required this.onTap,
+  });
 
+  final IconData icone;
   final String rotulo;
-  final String valor;
-  final Color? cor;
+  final int valor;
+  final bool selecionado;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final raio = BorderRadius.circular(AppSpacing.radiusMd);
     return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(rotulo, style: AppTextStyles.caption),
-          const SizedBox(height: AppSpacing.xs),
-          Text(valor, style: AppTextStyles.money.copyWith(color: cor)),
-        ],
+      child: Semantics(
+        button: true,
+        selected: selecionado,
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: raio,
+            side: selecionado
+                ? const BorderSide(color: AppColors.primary, width: 2)
+                : const BorderSide(color: AppColors.border),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: raio,
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                Positioned(
+                  top: 0,
+                  bottom: 0,
+                  right: -AppSpacing.md,
+                  child: FittedBox(
+                    child: Icon(
+                      icone,
+                      color: AppColors.primaryDark.withValues(alpha: 0.2),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('$valor', style: AppTextStyles.screenTitle),
+                      ),
+                      Text(rotulo, style: AppTextStyles.caption),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -359,10 +415,8 @@ class _CardEstoque extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = item.produto;
-    final textoFalta = textoFaltaParaMinimo(item);
     return ProductCard(
       produto: p,
-      selo: SeloSituacaoEstoque(item),
       onTap: () => mostrarDetalheEstoque(
         context,
         item,
@@ -376,25 +430,6 @@ class _CardEstoque extends StatelessWidget {
           '${p.categoria.isEmpty ? 'Sem categoria' : p.categoria} · '
           'mín. ${p.estoqueMinimo}',
           style: AppTextStyles.cardSubtitle,
-        ),
-        if (textoFalta != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            textoFalta,
-            style: AppTextStyles.caption.copyWith(
-              color: AppColors.statusInadimplente,
-            ),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Preço ${formatarMoeda(p.preco)} · custo ${formatarMoeda(p.custoAtual)}',
-          style: AppTextStyles.cardSubtitle,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Em estoque ${formatarMoeda(item.valorEmEstoque)}',
-          style: AppTextStyles.caption,
         ),
       ],
     );

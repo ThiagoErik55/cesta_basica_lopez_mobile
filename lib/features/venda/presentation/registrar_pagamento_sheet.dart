@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
 import '../../../core/utils/mascaras.dart';
+import '../../../core/widgets/calendario.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../data/parcela_model.dart';
 import '../data/venda_model.dart';
@@ -60,12 +61,12 @@ class _RegistrarPagamentoSheetState
 
   Future<void> _escolherData() async {
     final hoje = DateTime.now();
-    final escolhida = await showDatePicker(
-      context: context,
-      initialDate: _data,
-      firstDate: DateTime(hoje.year - 1, hoje.month, hoje.day),
-      lastDate: DateTime(hoje.year, hoje.month, hoje.day),
-      helpText: 'Data do pagamento',
+    final escolhida = await mostrarCalendario(
+      context,
+      dataInicial: _data,
+      primeiraData: DateTime(hoje.year - 1, hoje.month, hoje.day),
+      ultimaData: DateTime(hoje.year, hoje.month, hoje.day),
+      titulo: 'Data do pagamento',
     );
     if (escolhida != null) setState(() => _data = escolhida);
   }
@@ -227,12 +228,10 @@ class _RegistrarPagamentoSheetState
                 erro,
                 style: AppTextStyles.body.copyWith(color: AppColors.scoreD),
               )
-            else if (resultado != null)
+            else if (resultado != null && !resultado.parcelaQuitada)
               Text(
-                resultado.parcelaQuitada
-                    ? 'A parcela será quitada.'
-                    : 'Pagamento parcial: a parcela continua pendente com '
-                          'saldo de ${formatarMoeda(resultado.saldoRestante)}.',
+                'Pagamento parcial: a parcela continua pendente com '
+                'saldo de ${formatarMoeda(resultado.saldoRestante)}.',
                 style: AppTextStyles.body.copyWith(
                   color: AppColors.primaryDark,
                   fontWeight: FontWeight.w600,

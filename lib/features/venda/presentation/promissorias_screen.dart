@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/connection_badge.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/filter_chip_bar.dart';
@@ -59,7 +60,7 @@ class _PromissoriasScreenState extends ConsumerState<PromissoriasScreen> {
       ),
       body: promissorias.when(
         data: _conteudo,
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CestaCarregando()),
         error: (error, _) {
           // Erro comum: índice ausente no Firestore (ver
           // firestore.indexes.json).
@@ -249,15 +250,16 @@ class _CardPromissoria extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          'Nota ${item.numeroNota}',
-                          style: AppTextStyles.cardTitle,
+                          item.clienteNome,
+                          style: AppTextStyles.cardTitle.copyWith(fontSize: 20),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(item.clienteNome, style: AppTextStyles.body),
+                        _NumeroNota(item.numeroNota),
                       ],
                     ),
                   ),
@@ -266,12 +268,6 @@ class _CardPromissoria extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                '${formatarData(item.data)} · total '
-                '${formatarMoeda(item.valorTotal)}',
-                style: AppTextStyles.cardSubtitle,
-              ),
-              const SizedBox(height: AppSpacing.xs),
               Row(
                 children: [
                   Expanded(
@@ -286,15 +282,75 @@ class _CardPromissoria extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${item.parcelasPagas}/${item.totalParcelas} parcelas pagas'
-                '${proximo == null ? '' : ' · próx. venc. ${formatarData(proximo)}'}',
-                style: AppTextStyles.caption,
+              const SizedBox(height: AppSpacing.sm),
+              _ProgressoParcelas(
+                pagas: item.parcelasPagas,
+                total: item.totalParcelas,
               ),
+              if (proximo != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Próx. venc. ${formatarData(proximo)}',
+                  style: AppTextStyles.caption,
+                ),
+              ],
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _NumeroNota extends StatelessWidget {
+  const _NumeroNota(this.numero);
+
+  final int numero;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.modal,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
+      child: Text(
+        '$numero',
+        semanticsLabel: 'Nota $numero',
+        style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark),
+      ),
+    );
+  }
+}
+
+class _ProgressoParcelas extends StatelessWidget {
+  const _ProgressoParcelas({required this.pagas, required this.total});
+
+  final int pagas;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '$pagas de $total parcelas pagas',
+      child: Row(
+        spacing: AppSpacing.xs,
+        children: [
+          for (var i = 0; i < total; i++)
+            Expanded(
+              child: Container(
+                height: AppSpacing.sm,
+                decoration: BoxDecoration(
+                  color: i < pagas ? AppColors.primary : AppColors.border,
+                  borderRadius: BorderRadius.circular(AppSpacing.xs),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

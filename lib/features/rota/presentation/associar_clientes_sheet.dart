@@ -1,3 +1,4 @@
+import '../../../core/widgets/cesta_carregando.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -142,13 +143,13 @@ class _AssociarClientesSheetState extends ConsumerState<AssociarClientesSheet> {
           );
         }
         if (listaRotas == null || listaClientes == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CestaCarregando());
         }
         final nomeRota = nomeDaRota(widget.rotaId, listaRotas);
         if (nomeRota == null) {
           return const Center(
             child: EmptyState(
-              icone: Icons.route_outlined,
+              icone: Icons.map_outlined,
               titulo: 'Rota não encontrada',
               descricao: 'Ela pode ter sido excluída.',
             ),

@@ -66,7 +66,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('NORMAL'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(', estoque normal')), findsOneWidget);
     await tester.tap(find.text('Arroz'));
     await tester.pumpAndSettle();
     expect(find.text('Nenhuma movimentação'), findsOneWidget);
@@ -115,7 +115,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Detalhe: saldo, situação e movimento de saída com a nota.
-    expect(find.text('ESTOQUE BAIXO'), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp(', estoque baixo')), findsWidgets);
     expect(find.text('7'), findsWidgets);
     expect(find.text('Saída'), findsOneWidget);
     expect(find.text('-5'), findsOneWidget);

@@ -7,31 +7,37 @@ import '../theme/app_text_styles.dart';
 
 /// Badge textual de status financeiro do cliente.
 class StatusBadge extends StatelessWidget {
-  const StatusBadge(this.texto, this.cor, {super.key});
+  const StatusBadge(this.texto, this.cor, {this.corTexto, super.key});
 
   const StatusBadge.emDia({super.key})
     : texto = 'Em dia',
-      cor = AppColors.statusEmDia;
+      cor = AppColors.statusEmDia,
+      corTexto = AppColors.surface;
 
   const StatusBadge.atencao({super.key})
     : texto = 'Atenção',
-      cor = AppColors.statusAtencao;
+      cor = AppColors.statusAtencao,
+      corTexto = null;
 
   const StatusBadge.inadimplente({super.key})
     : texto = 'Inadimplente',
-      cor = AppColors.statusInadimplente;
+      cor = AppColors.statusInadimplente,
+      corTexto = null;
 
   const StatusBadge.vencido({super.key})
     : texto = 'Vencido',
-      cor = AppColors.statusVencido;
+      cor = AppColors.statusVencido,
+      corTexto = null;
 
   const StatusBadge.emAtraso({super.key})
     : texto = 'Em atraso',
-      cor = AppColors.statusVencido;
+      cor = AppColors.statusVencido,
+      corTexto = null;
 
   const StatusBadge.bloqueado({super.key})
     : texto = 'Bloqueado',
-      cor = AppColors.statusBloqueado;
+      cor = AppColors.statusBloqueado,
+      corTexto = null;
 
   /// Badge do status de pagamento do cliente (KAN-16), o mesmo no card
   /// da listagem e na tela de detalhes.
@@ -44,10 +50,10 @@ class StatusBadge extends StatelessWidget {
 
   final String texto;
   final Color cor;
+  final Color? corTexto;
 
   @override
   Widget build(BuildContext context) {
-    final corTexto = AppColors.textoContrastante(cor);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
@@ -59,7 +65,9 @@ class StatusBadge extends StatelessWidget {
       ),
       child: Text(
         texto.toUpperCase(),
-        style: AppTextStyles.badge.copyWith(color: corTexto),
+        style: AppTextStyles.badge.copyWith(
+          color: corTexto ?? AppColors.textoContrastante(cor),
+        ),
       ),
     );
   }

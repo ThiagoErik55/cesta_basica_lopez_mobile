@@ -38,8 +38,8 @@ class MainShell extends ConsumerWidget {
     final navegacao = ref.read(abaSelecionadaProvider.notifier);
 
     return Scaffold(
-      body: IndexedStack(index: abaAtual, children: _abas),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      body: _AbasAnimadas(indice: abaAtual, abas: _abas),
+      floatingActionButtonLocation: const _CentroRebaixado(),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primaryDark,
         foregroundColor: AppColors.textoContrastante(AppColors.primaryDark),
@@ -48,10 +48,7 @@ class MainShell extends ConsumerWidget {
       ),
       bottomNavigationBar: BottomAppBar(
         color: AppColors.surface,
-        shape: const CircularNotchedRectangle(),
-        notchMargin: AppSpacing.xs,
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             _ItemNavegacao(
               icone: Icons.calendar_today_outlined,
@@ -65,7 +62,7 @@ class MainShell extends ConsumerWidget {
               selecionado: abaAtual == 1,
               onTap: () => navegacao.selecionar(1),
             ),
-            const SizedBox(width: AppSpacing.xl),
+            const Spacer(),
             _ItemNavegacao(
               icone: Icons.inventory_2_outlined,
               rotulo: 'Produtos',
@@ -80,6 +77,65 @@ class MainShell extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CentroRebaixado extends FloatingActionButtonLocation {
+  const _CentroRebaixado();
+
+  @override
+  Offset getOffset(ScaffoldPrelayoutGeometry geometria) =>
+      FloatingActionButtonLocation.centerDocked.getOffset(geometria) +
+      const Offset(0, AppSpacing.lg);
+}
+
+class _AbasAnimadas extends StatefulWidget {
+  const _AbasAnimadas({required this.indice, required this.abas});
+
+  final int indice;
+  final List<Widget> abas;
+
+  @override
+  State<_AbasAnimadas> createState() => _AbasAnimadasState();
+}
+
+class _AbasAnimadasState extends State<_AbasAnimadas>
+    with SingleTickerProviderStateMixin {
+  late final _controle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+    value: 1,
+  );
+  late final _animacao = _controle.drive(
+    CurveTween(curve: Curves.easeOutCubic),
+  );
+  double _direcao = 1;
+
+  @override
+  void didUpdateWidget(_AbasAnimadas antigo) {
+    super.didUpdateWidget(antigo);
+    if (antigo.indice == widget.indice) return;
+    _direcao = widget.indice > antigo.indice ? 1 : -1;
+    if (!MediaQuery.disableAnimationsOf(context)) _controle.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _animacao,
+      child: SlideTransition(
+        position: _animacao.drive(
+          Tween(begin: Offset(0.06 * _direcao, 0), end: Offset.zero),
+        ),
+        child: IndexedStack(index: widget.indice, children: widget.abas),
       ),
     );
   }
@@ -101,17 +157,26 @@ class _ItemNavegacao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cor = selecionado ? AppColors.primary : AppColors.textSecondary;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icone, color: cor),
-            const SizedBox(height: AppSpacing.xs),
-            Text(rotulo, style: AppTextStyles.caption.copyWith(color: cor)),
-          ],
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icone, color: cor),
+              const SizedBox(height: AppSpacing.xs),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  rotulo,
+                  style: AppTextStyles.caption.copyWith(color: cor),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

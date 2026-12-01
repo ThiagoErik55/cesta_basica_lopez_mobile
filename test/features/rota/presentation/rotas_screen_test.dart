@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cesta_basica_lopez_mobile/core/domain/enums.dart';
+import 'package:cesta_basica_lopez_mobile/core/widgets/cesta_carregando.dart';
 import 'package:cesta_basica_lopez_mobile/features/cliente/data/cliente_model.dart';
 import 'package:cesta_basica_lopez_mobile/features/rota/data/rota_model.dart';
 import 'package:cesta_basica_lopez_mobile/features/rota/data/rota_repository.dart';
@@ -108,7 +109,7 @@ void main() {
     testWidgets('sem rotas mostra o EmptyState', (tester) async {
       await _abrir(tester);
       expect(find.text('Nenhuma rota cadastrada'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
 
     testWidgets('busca sem acento e estado "nada encontrado"', (tester) async {
@@ -157,7 +158,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text('Erro ao carregar as rotas'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
 
     testWidgets('sem emissão mostra carregando e não quebra', (tester) async {
@@ -175,14 +176,14 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CestaCarregando), findsOneWidget);
     });
   });
 
   group('criar', () {
     testWidgets('formulário vazio mostra os erros e não grava', (tester) async {
       final db = await _abrir(tester);
-      await tester.tap(find.text('Nova rota'));
+      await tester.tap(find.byTooltip('Nova rota'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Salvar'));
@@ -197,7 +198,7 @@ void main() {
         tester,
         semente: _Semente(rotas: [_rota('1', 'São Cristóvão')]),
       );
-      await tester.tap(find.text('Nova rota'));
+      await tester.tap(find.byTooltip('Nova rota'));
       await tester.pumpAndSettle();
 
       await tester.enterText(_campoNome(), 'SAO CRISTOVAO');
@@ -216,7 +217,7 @@ void main() {
       tester,
     ) async {
       final db = await _abrir(tester);
-      await tester.tap(find.text('Nova rota'));
+      await tester.tap(find.byTooltip('Nova rota'));
       await tester.pumpAndSettle();
 
       await tester.enterText(_campoNome(), 'Zona Sul');
@@ -253,8 +254,11 @@ void main() {
       double y(String nome) => tester.getTopLeft(find.text(nome)).dy;
       expect(y('Ângela'), lessThan(y('Zeca')));
 
-      final associar = tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, 'Associar clientes'),
+      final associar = tester.widget<FloatingActionButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.person_add_alt_1_outlined),
+          matching: find.byType(FloatingActionButton),
+        ),
       );
       expect(associar.onPressed, isNotNull);
     });
@@ -273,7 +277,7 @@ void main() {
       final db = await _abrir(tester, semente: semente);
       await tester.tap(find.text('Centro'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Editar'));
+      await tester.tap(find.byTooltip('Editar'));
       await tester.pumpAndSettle();
 
       await tester.enterText(_campoNome(), 'Centro Norte');
@@ -294,7 +298,7 @@ void main() {
       await _abrir(tester, semente: semente);
       await tester.tap(find.text('Centro'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Editar'));
+      await tester.tap(find.byTooltip('Editar'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Salvar alterações'));
@@ -309,13 +313,14 @@ void main() {
       await tester.tap(find.text('Centro'));
       await tester.pumpAndSettle();
 
-      // A regra já aparece no detalhe, antes de tocar em Excluir.
-      expect(
-        find.text('Remova ou mude os 2 clientes desta rota antes de excluir.'),
-        findsOneWidget,
+      // O aviso só aparece depois da tentativa de excluir.
+      final aviso = find.text(
+        'Remova ou mude os 2 clientes desta rota antes de excluir.',
       );
-      await tester.tap(find.text('Excluir'));
+      expect(aviso, findsNothing);
+      await tester.tap(find.byTooltip('Excluir'));
       await tester.pumpAndSettle();
+      expect(aviso, findsOneWidget);
 
       expect(find.text('Excluir rota'), findsNothing); // sem confirmação
       expect(
@@ -330,7 +335,7 @@ void main() {
       await tester.tap(find.text('Vazia'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Excluir'));
+      await tester.tap(find.byTooltip('Excluir'));
       await tester.pumpAndSettle();
       expect(find.text('Excluir rota'), findsOneWidget);
 
@@ -342,7 +347,7 @@ void main() {
         false,
       );
 
-      await tester.tap(find.text('Excluir'));
+      await tester.tap(find.byTooltip('Excluir'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Excluir'));
       await tester.pumpAndSettle();

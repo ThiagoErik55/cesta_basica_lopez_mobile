@@ -6,11 +6,13 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
 import '../../../core/utils/mascaras.dart';
+import '../../../core/widgets/calendario.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../data/despesa_model.dart';
 import '../domain/dia.dart';
 import '../domain/formulario_despesa.dart';
 import 'despesa_providers.dart';
+import 'sugestoes_despesa_grade.dart';
 
 /// Abre o lançamento de despesa (KAN-50). Com [despesa], edita a
 /// existente; sem ela, cria uma nova no [dia] informado.
@@ -58,12 +60,12 @@ class _DespesaFormSheetState extends ConsumerState<DespesaFormSheet> {
 
   Future<void> _escolherData() async {
     final hoje = inicioDoDia(DateTime.now());
-    final escolhida = await showDatePicker(
-      context: context,
-      initialDate: _data.isAfter(hoje) ? hoje : _data,
-      firstDate: DateTime(hoje.year - 1, hoje.month, hoje.day),
-      lastDate: hoje,
-      helpText: 'Data da despesa',
+    final escolhida = await mostrarCalendario(
+      context,
+      dataInicial: _data.isAfter(hoje) ? hoje : _data,
+      primeiraData: DateTime(hoje.year - 1, hoje.month, hoje.day),
+      ultimaData: hoje,
+      titulo: 'Data da despesa',
     );
     if (escolhida != null) setState(() => _data = escolhida);
   }
@@ -131,20 +133,9 @@ class _DespesaFormSheetState extends ConsumerState<DespesaFormSheet> {
               style: AppTextStyles.sectionTitle,
             ),
             const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (final sugestao in sugestoesDespesa)
-                  ActionChip(
-                    label: Text(sugestao),
-                    backgroundColor: AppColors.surface,
-                    side: const BorderSide(color: AppColors.border),
-                    onPressed: () => setState(() {
-                      _descricao.text = sugestao;
-                    }),
-                  ),
-              ],
+            SugestoesDespesaGrade(
+              onEscolher: (sugestao) =>
+                  setState(() => _descricao.text = sugestao),
             ),
             const SizedBox(height: AppSpacing.md),
             TextField(

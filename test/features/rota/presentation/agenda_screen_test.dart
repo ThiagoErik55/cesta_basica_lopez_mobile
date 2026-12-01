@@ -5,6 +5,7 @@ import 'package:cesta_basica_lopez_mobile/core/navigation/app_routes.dart';
 import 'package:cesta_basica_lopez_mobile/core/services/discador.dart';
 import 'package:cesta_basica_lopez_mobile/core/utils/formatadores.dart';
 import 'package:cesta_basica_lopez_mobile/core/utils/stream_com_cache.dart';
+import 'package:cesta_basica_lopez_mobile/core/widgets/cesta_carregando.dart';
 import 'package:cesta_basica_lopez_mobile/features/cliente/data/cliente_model.dart';
 import 'package:cesta_basica_lopez_mobile/features/rota/data/rota_model.dart';
 import 'package:cesta_basica_lopez_mobile/features/rota/data/rota_repository.dart';
@@ -317,7 +318,7 @@ void main() {
     await tester.tap(find.text('Hoje · toque para escolher'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('20'));
-    await tester.tap(find.text('OK'));
+    await tester.tap(find.byTooltip('Salvar'));
     await tester.pumpAndSettle();
     await _bombear(tester);
     expect(find.text('Sexta, 20/11/2026'), findsOneWidget);
@@ -499,7 +500,7 @@ void main() {
         ],
       );
       expect(find.text('Erro ao carregar a agenda'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
 
     testWidgets('clientes sem emissão: carrega e depois cai para erro, sem '
@@ -516,11 +517,11 @@ void main() {
           ),
         ],
       );
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CestaCarregando), findsOneWidget);
 
       await tester.pump(esperaPadraoAntesDoCache);
       await _bombear(tester);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
       expect(find.text('Erro ao carregar a agenda'), findsOneWidget);
     });
 
@@ -533,7 +534,7 @@ void main() {
         ],
       );
       expect(find.text('Erro ao carregar a agenda'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
     });
   });
 

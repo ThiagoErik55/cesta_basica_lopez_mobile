@@ -10,7 +10,7 @@ class EmptyState extends StatelessWidget {
   const EmptyState({
     required this.icone,
     required this.titulo,
-    required this.descricao,
+    this.descricao,
     this.acao,
     this.compacto = false,
     super.key,
@@ -18,7 +18,7 @@ class EmptyState extends StatelessWidget {
 
   final IconData icone;
   final String titulo;
-  final String descricao;
+  final String? descricao;
   final Widget? acao;
 
   /// Versão menor, para caber dentro de um bloco (ícone pequeno e pouco
@@ -46,12 +46,16 @@ class EmptyState extends StatelessWidget {
             style: AppTextStyles.sectionTitle,
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            descricao,
-            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
-            textAlign: TextAlign.center,
-          ),
+          if (descricao case final texto?) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              texto,
+              style: AppTextStyles.body.copyWith(
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
           if (acao != null) ...[const SizedBox(height: AppSpacing.lg), acao!],
         ],
       ),

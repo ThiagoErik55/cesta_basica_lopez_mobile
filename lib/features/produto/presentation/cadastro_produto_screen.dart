@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/connection_badge.dart';
 import '../data/produto_model.dart';
+import '../domain/composicao_cesta.dart';
 import '../domain/dados_cadastrais_produto.dart';
+import 'composicao_cesta_provider.dart';
+import 'composicao_cesta_secao.dart';
 import 'produto_form.dart';
 import 'produto_providers.dart';
 
@@ -53,6 +56,10 @@ class CadastroProdutoScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final salvando = ref.watch(salvarProdutoProvider).isLoading;
+    final id = produto?.id;
+    final itensCesta = id == null
+        ? const <ItemCesta>[]
+        : ref.watch(composicaoCestaProvider(id));
 
     return Scaffold(
       appBar: AppBar(
@@ -69,6 +76,9 @@ class CadastroProdutoScreen extends ConsumerWidget {
         textoBotao: _editando ? 'Salvar alterações' : 'Salvar',
         salvando: salvando,
         onSalvar: (dados) => _salvar(context, ref, dados),
+        complemento: itensCesta.isEmpty
+            ? null
+            : ComposicaoCestaSecao(itens: itensCesta),
       ),
     );
   }

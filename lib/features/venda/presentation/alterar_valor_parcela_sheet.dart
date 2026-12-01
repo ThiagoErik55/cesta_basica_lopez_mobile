@@ -180,6 +180,13 @@ class _AlterarValorSheetState extends ConsumerState<_AlterarValorSheet> {
             if (podeRedistribuir)
               SegmentedButton<ModoCompensacao>(
                 showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.textPrimary,
+                  selectedBackgroundColor: AppColors.primary,
+                  selectedForegroundColor: AppColors.surface,
+                  side: const BorderSide(color: AppColors.primary),
+                ),
                 segments: const [
                   ButtonSegment(
                     value: ModoCompensacao.redistribuir,
@@ -196,8 +203,7 @@ class _AlterarValorSheetState extends ConsumerState<_AlterarValorSheet> {
             const SizedBox(height: AppSpacing.xs),
             Text(switch (modo) {
               ModoCompensacao.redistribuir =>
-                'A diferença é dividida entre as demais parcelas '
-                    'pendentes e o total da venda não muda.',
+                'Divide a diferença entre as pendentes. O total não muda.',
               ModoCompensacao.ajustarSomente when !podeRedistribuir =>
                 'Não há outras parcelas pendentes: só esta parcela muda '
                     'e o total da venda muda junto.',

@@ -1,4 +1,5 @@
 import 'package:cesta_basica_lopez_mobile/core/domain/enums.dart';
+import 'package:cesta_basica_lopez_mobile/core/widgets/cesta_carregando.dart';
 import 'package:cesta_basica_lopez_mobile/features/cliente/data/cliente_model.dart';
 import 'package:cesta_basica_lopez_mobile/features/cliente/data/cliente_repository.dart';
 import 'package:cesta_basica_lopez_mobile/features/cliente/domain/dados_cadastrais_cliente.dart';
@@ -299,7 +300,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(DropdownButtonFormField<String?>), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CestaCarregando), findsNothing);
 
       await tester.tap(find.text('Salvar'));
       await tester.pump();

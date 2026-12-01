@@ -18,9 +18,11 @@ class AppColors {
   const AppColors._();
 
   static const Color primary = Color(0xFFF97316);
+  static const Color primaryLight = Color(0xFFFED7AA);
   static const Color primaryDark = Color(0xFF8B4A22);
   static const Color background = Color(0xFFFDFBF7);
   static const Color surface = Color(0xFFFFFFFF);
+  static const Color modal = Color(0xFFF5ECE3);
   static const Color textPrimary = Color(0xFF1F1D1A);
   static const Color textSecondary = Color(0xFF6B6862);
   static const Color border = Color(0xFFE8E4DB);
@@ -55,22 +57,11 @@ class AppColors {
     ScoreCliente.d => scoreD,
   };
 
-  static Color corDoEstoque(bool estoqueBaixo) =>
-      estoqueBaixo ? statusAtencao : statusEmDia;
-
-  /// Escolhe [textPrimary] ou branco sobre [fundo] — o que atingir pelo
-  /// menos 4.5:1 de contraste (WCAG AA). O app é usado em campo, sob sol
-  /// forte, então texto pouco legível não é aceitável.
-  ///
-  /// Contraste verificado nesta paleta: branco sobre [primary] fica em
-  /// ~2.8:1 (ilegível) — por isso botões e badges no laranja primário
-  /// usam [textPrimary], não branco, ao contrário do que o protótipo
-  /// sugeria. O mesmo vale para os badges de score A (~5.1:1 com texto
-  /// escuro), B (~7.8:1) e C (~4.7:1, no limite). Já [primaryDark] e o
-  /// score D (vermelho) são escuros o bastante para exigirem texto
-  /// branco (~6.8:1 e ~4.8:1, respectivamente) — texto escuro neles
-  /// ficaria abaixo do mínimo.
+  /// Cor de texto e ícone sobre [fundo]. Sobre [primary] é sempre branco,
+  /// por decisão visual. Nas demais cores, usa [textPrimary] se ele tiver
+  /// contraste de 4.5:1 (WCAG AA); se não tiver, usa branco.
   static Color textoContrastante(Color fundo) {
+    if (fundo == primary) return Colors.white;
     final contrasteEscuro = _contraste(fundo, textPrimary);
     return contrasteEscuro >= 4.5 ? textPrimary : Colors.white;
   }

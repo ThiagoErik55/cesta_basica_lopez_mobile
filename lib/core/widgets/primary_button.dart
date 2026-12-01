@@ -35,7 +35,7 @@ class PrimaryButton extends StatelessWidget {
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   valueColor: AlwaysStoppedAnimation<Color>(
-                    AppColors.textoContrastante(AppColors.primary),
+                    AppColors.textoContrastante(AppColors.border),
                   ),
                 ),
               )

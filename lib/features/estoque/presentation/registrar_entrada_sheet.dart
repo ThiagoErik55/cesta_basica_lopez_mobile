@@ -6,7 +6,11 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
 import '../../../core/utils/mascaras.dart';
+import '../../../core/widgets/calendario.dart';
+import '../../../core/widgets/campo_bento.dart';
+import '../../../core/widgets/cesta_carregando.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/imagem_produto.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../domain/controle_estoque.dart';
 import '../domain/entrada_estoque.dart';
@@ -55,12 +59,12 @@ class _RegistrarEntradaSheetState extends ConsumerState<RegistrarEntradaSheet> {
 
   Future<void> _escolherData() async {
     final hoje = DateTime.now();
-    final escolhida = await showDatePicker(
-      context: context,
-      initialDate: _data,
-      firstDate: DateTime(hoje.year - 1, hoje.month, hoje.day),
-      lastDate: DateTime(hoje.year, hoje.month, hoje.day),
-      helpText: 'Data da entrada',
+    final escolhida = await mostrarCalendario(
+      context,
+      dataInicial: _data,
+      primeiraData: DateTime(hoje.year - 1, hoje.month, hoje.day),
+      ultimaData: DateTime(hoje.year, hoje.month, hoje.day),
+      titulo: 'Data da entrada',
     );
     if (escolhida != null) setState(() => _data = escolhida);
   }
@@ -123,7 +127,7 @@ class _RegistrarEntradaSheetState extends ConsumerState<RegistrarEntradaSheet> {
       child: itens.when(
         loading: () => const SizedBox(
           height: 160,
-          child: Center(child: CircularProgressIndicator()),
+          child: Center(child: CestaCarregando()),
         ),
         error: (error, _) {
           debugPrint('Erro ao carregar produtos da entrada: $error');
@@ -243,75 +247,72 @@ class _RegistrarEntradaSheetState extends ConsumerState<RegistrarEntradaSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text('Registrar entrada', style: AppTextStyles.sectionTitle),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.md),
           Row(
+            spacing: AppSpacing.md,
             children: [
+              ImagemProduto(produto: p, lado: AppSpacing.xl * 2),
               Expanded(
-                child: Text(
-                  '${p.nome} · ${p.marca} · ${p.codigo}',
-                  style: AppTextStyles.cardSubtitle,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.nome, style: AppTextStyles.cardTitle),
+                    Text(
+                      '${p.marca} · ${p.codigo}',
+                      style: AppTextStyles.cardSubtitle,
+                    ),
+                  ],
                 ),
               ),
               if (widget.produtoId == null)
-                TextButton(
+                IconButton.filled(
+                  tooltip: 'Trocar produto',
                   onPressed: salvando ? null : _trocarProduto,
-                  child: const Text('Trocar produto'),
+                  icon: const Icon(Icons.swap_horiz),
                 ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _quantidade,
-            keyboardType: TextInputType.number,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: 'Quantidade',
-              suffixText: 'un.',
-              errorText: erro(r.erroQuantidade, _quantidade),
+          _linha(
+            CampoBento(
+              rotulo: 'Quantidade',
+              icone: Icons.add_box_outlined,
+              controller: _quantidade,
+              destaque: true,
+              dica: '0',
+              keyboardType: TextInputType.number,
+              onChanged: (_) => setState(() {}),
+              erro: erro(r.erroQuantidade, _quantidade),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _custo,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [valorMonetarioFormatter],
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: 'Custo unitário',
-              prefixText: r'R$ ',
-              helperText: 'Vira o custo atual do produto (última compra).',
-              errorText: erro(r.erroCusto, _custo),
+            CampoBento(
+              rotulo: 'Custo unitário',
+              icone: Icons.payments_outlined,
+              controller: _custo,
+              destaque: true,
+              prefixo: r'R$ ',
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              formatador: valorMonetarioFormatter,
+              onChanged: (_) => setState(() {}),
+              erro: erro(r.erroCusto, _custo),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              const Expanded(
-                child: Text('Data da entrada', style: AppTextStyles.body),
-              ),
-              TextButton.icon(
-                onPressed: _escolherData,
-                icon: const Icon(Icons.event),
-                label: Text(formatarData(_data)),
-              ),
-            ],
-          ),
-          if (r.erroData case final e?)
-            Text(
-              e,
-              style: AppTextStyles.caption.copyWith(color: AppColors.scoreD),
-            ),
-          TextField(
-            controller: _observacao,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Observação (opcional)',
-              helperText: 'Ex.: fornecedor ou nº da nota de compra.',
+          _linha(
+            _CardData(data: _data, erro: r.erroData, onTap: _escolherData),
+            CampoBento(
+              rotulo: 'Observação',
+              icone: Icons.notes,
+              controller: _observacao,
+              dica: 'Opcional',
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           _Previa(resultado: r),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           PrimaryButton(
             texto: 'Confirmar entrada',
             carregando: salvando,
@@ -329,6 +330,73 @@ class _RegistrarEntradaSheetState extends ConsumerState<RegistrarEntradaSheet> {
   }
 }
 
+class _CardData extends StatelessWidget {
+  const _CardData({
+    required this.data,
+    required this.erro,
+    required this.onTap,
+  });
+
+  final DateTime data;
+  final String? erro;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: Card(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.sm,
+              children: [
+                const Row(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    Icon(Icons.calendar_month, color: AppColors.primary),
+                    Expanded(child: Text('Data', style: AppTextStyles.caption)),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Text(
+                    formatarData(data),
+                    style: AppTextStyles.cardTitle,
+                  ),
+                ),
+                if (erro case final e?)
+                  Text(
+                    e,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.statusInadimplente,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _linha(Widget esquerda, Widget direita) => IntrinsicHeight(
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: AppSpacing.sm,
+    children: [
+      Expanded(child: esquerda),
+      Expanded(child: direita),
+    ],
+  ),
+);
+
 class _Previa extends StatelessWidget {
   const _Previa({required this.resultado});
 
@@ -337,39 +405,67 @@ class _Previa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = resultado;
-    final estilo = AppTextStyles.body.copyWith(
-      color: AppColors.primaryDark,
-      fontWeight: FontWeight.w600,
-    );
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Estoque: ${r.estoqueAtual} → '
-              '${r.estoqueApos?.toString() ?? '—'}',
-              style: estilo,
+    final custoApos = r.novoCusto;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.sm,
+      children: [
+        Card(
+          color: AppColors.primaryDark,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              spacing: AppSpacing.md,
+              children: [
+                _Mudanca(
+                  rotulo: 'Estoque',
+                  valor: '${r.estoqueAtual} → ${r.estoqueApos ?? '?'}',
+                ),
+                _Mudanca(
+                  rotulo: 'Custo',
+                  valor:
+                      '${formatarMoeda(r.custoAtual)} → '
+                      '${custoApos == null ? '?' : formatarMoeda(custoApos)}',
+                  flex: 2,
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Custo: ${formatarMoeda(r.custoAtual)} → '
-              '${r.novoCusto == null ? '—' : formatarMoeda(r.novoCusto!)}',
-              style: estilo,
-            ),
-            if (r.saldoNegativoAntes) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'O saldo atual está negativo (${r.estoqueAtual}): houve venda '
-                'acima do estoque registrado.'
-                '${r.estoqueApos == null ? '' : ' Depois da entrada o saldo '
-                          'será ${r.estoqueApos}.'}',
-                style: AppTextStyles.caption.copyWith(color: AppColors.scoreD),
-              ),
-            ],
-          ],
+          ),
         ),
+        if (r.saldoNegativoAntes)
+          Text(
+            'O saldo atual está negativo (${r.estoqueAtual}): houve venda '
+            'acima do estoque registrado.'
+            '${r.estoqueApos == null ? '' : ' Depois da entrada o saldo '
+                      'será ${r.estoqueApos}.'}',
+            style: AppTextStyles.caption.copyWith(color: AppColors.scoreD),
+          ),
+      ],
+    );
+  }
+}
+
+class _Mudanca extends StatelessWidget {
+  const _Mudanca({required this.rotulo, required this.valor, this.flex = 1});
+
+  final String rotulo;
+  final String valor;
+  final int flex;
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = AppColors.textoContrastante(AppColors.primaryDark);
+    return Expanded(
+      flex: flex,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(rotulo, style: AppTextStyles.caption.copyWith(color: cor)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(valor, style: AppTextStyles.money.copyWith(color: cor)),
+          ),
+        ],
       ),
     );
   }
