@@ -72,9 +72,7 @@ class AppTextStyles {
     letterSpacing: 0.4,
   );
 
-  /// Texto de botão. Sem cor fixa pela mesma razão do badge — o laranja
-  /// primário exige texto escuro e o marrom escuro exige texto branco
-  /// (ver AppColors.textoContrastante).
+  /// Texto de botão. A cor vem do tema ou do próprio botão.
   static const TextStyle button = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,

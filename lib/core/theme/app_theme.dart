@@ -40,6 +40,14 @@ class AppTheme {
           side: const BorderSide(color: AppColors.border),
         ),
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.modal,
+        surfaceTintColor: Colors.transparent,
+      ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: AppColors.modal,
+        surfaceTintColor: Colors.transparent,
+      ),
       appBarTheme: const AppBarThemeData(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
