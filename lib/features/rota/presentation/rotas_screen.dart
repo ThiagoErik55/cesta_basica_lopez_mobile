@@ -70,13 +70,14 @@ class _RotasScreenState extends ConsumerState<RotasScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: FloatingActionButton(
         heroTag: 'novaRota',
+        tooltip: 'Nova rota',
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textoContrastante(AppColors.primary),
         onPressed: () => mostrarFormularioRota(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Nova rota'),
+        child: const Icon(Icons.add),
       ),
       body: itens.when(
         data: (todas) => _conteudo(todas, termo),
@@ -101,7 +102,7 @@ class _RotasScreenState extends ConsumerState<RotasScreen> {
         child: EmptyState(
           icone: Icons.map_outlined,
           titulo: 'Nenhuma rota cadastrada',
-          descricao: 'Toque em "Nova rota" para cadastrar a primeira.',
+          descricao: 'Toque em "+" para cadastrar a primeira.',
         ),
       );
     }
