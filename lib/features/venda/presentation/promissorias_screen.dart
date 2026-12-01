@@ -250,15 +250,16 @@ class _CardPromissoria extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          'Nota ${item.numeroNota}',
-                          style: AppTextStyles.cardTitle,
+                          item.clienteNome,
+                          style: AppTextStyles.cardTitle.copyWith(fontSize: 20),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(item.clienteNome, style: AppTextStyles.body),
+                        _NumeroNota(item.numeroNota),
                       ],
                     ),
                   ),
@@ -267,12 +268,6 @@ class _CardPromissoria extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                '${formatarData(item.data)} · total '
-                '${formatarMoeda(item.valorTotal)}',
-                style: AppTextStyles.cardSubtitle,
-              ),
-              const SizedBox(height: AppSpacing.xs),
               Row(
                 children: [
                   Expanded(
@@ -296,6 +291,31 @@ class _CardPromissoria extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _NumeroNota extends StatelessWidget {
+  const _NumeroNota(this.numero);
+
+  final int numero;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.modal,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
+      child: Text(
+        '$numero',
+        semanticsLabel: 'Nota $numero',
+        style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark),
       ),
     );
   }
