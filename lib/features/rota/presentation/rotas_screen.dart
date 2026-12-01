@@ -14,6 +14,7 @@ import 'associar_clientes_sheet.dart';
 import 'detalhe_rota_sheet.dart';
 import 'rota_form_sheet.dart';
 import 'rota_providers.dart';
+import 'titulo_com_tag.dart';
 
 /// Cadastro de rotas (KAN-45, RF06): lista em tempo real, com o cache
 /// offline, busca por nome, criação, edição e exclusão lógica.
@@ -190,16 +191,16 @@ class _CardRota extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(rota.nome, style: AppTextStyles.cardTitle),
+                    TituloComTag(
+                      titulo: rota.nome,
+                      tag: clientes,
+                      estilo: AppTextStyles.cardTitle,
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       '${rota.linhaAtendimento.rotulo} · ${rota.codigo}',
                       style: AppTextStyles.cardSubtitle,
                     ),
-                    if (clientes != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(clientes, style: AppTextStyles.body),
-                    ],
                   ],
                 ),
               ),
