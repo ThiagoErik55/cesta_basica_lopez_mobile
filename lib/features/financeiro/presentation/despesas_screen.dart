@@ -99,9 +99,6 @@ class DespesasScreen extends ConsumerWidget {
                         child: EmptyState(
                           icone: Icons.receipt_outlined,
                           titulo: 'Nenhuma despesa neste dia',
-                          descricao:
-                              'Toque em "Nova despesa" para lançar um gasto, '
-                              'como combustível ou alimentação.',
                         ),
                       ),
                     )
