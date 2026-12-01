@@ -6,6 +6,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatadores.dart';
+import '../../../core/widgets/cesta_carregando.dart';
+import '../../../core/widgets/contador_estoque.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../produto/presentation/composicao_cesta_provider.dart';
@@ -14,7 +16,6 @@ import '../../venda/presentation/pos_venda_providers.dart';
 import '../data/movimento_estoque_model.dart';
 import '../domain/controle_estoque.dart';
 import 'estoque_providers.dart';
-import 'selo_situacao_estoque.dart';
 
 /// Abre o detalhe do produto no estoque: dados e histórico de
 /// movimentações.
@@ -71,7 +72,7 @@ class DetalheEstoqueSheet extends ConsumerWidget {
             children: [
               Expanded(child: Text(p.nome, style: AppTextStyles.screenTitle)),
               const SizedBox(width: AppSpacing.sm),
-              SeloSituacaoEstoque(atual),
+              ContadorEstoque(p),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -129,7 +130,7 @@ class DetalheEstoqueSheet extends ConsumerWidget {
                   ),
             loading: () => const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: CestaCarregando()),
             ),
             error: (error, _) {
               debugPrint('Erro ao carregar movimentações: $error');
