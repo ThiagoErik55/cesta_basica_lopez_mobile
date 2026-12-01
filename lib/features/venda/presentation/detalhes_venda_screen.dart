@@ -87,12 +87,26 @@ class _Detalhes extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        Text('Nota ${venda.numeroNota}', style: AppTextStyles.screenTitle),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          '${venda.clienteNome} · ${formatarData(venda.data)}',
-          style: AppTextStyles.cardSubtitle,
+        Row(
+          spacing: AppSpacing.sm,
+          children: [
+            Expanded(
+              child: Text(venda.clienteNome, style: AppTextStyles.screenTitle),
+            ),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  'Nota ${venda.numeroNota}',
+                  style: AppTextStyles.screenTitle.copyWith(fontSize: 22),
+                ),
+              ),
+            ),
+          ],
         ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(formatarData(venda.data), style: AppTextStyles.cardSubtitle),
         const SizedBox(height: AppSpacing.lg),
 
         const SectionHeader(titulo: 'Itens'),
@@ -156,11 +170,17 @@ class _Detalhes extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         SectionHeader(
           titulo: 'Observações',
-          acao: TextButton(
-            onPressed: () => editarObservacao(context, venda),
-            child: Text(
-              (venda.observacao?.isEmpty ?? true) ? 'Adicionar' : 'Editar',
+          acao: IconButton(
+            tooltip: (venda.observacao?.isEmpty ?? true)
+                ? 'Adicionar observação'
+                : 'Editar observação',
+            color: AppColors.primaryDark,
+            icon: Icon(
+              (venda.observacao?.isEmpty ?? true)
+                  ? Icons.add
+                  : Icons.edit_outlined,
             ),
+            onPressed: () => editarObservacao(context, venda),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
