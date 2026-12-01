@@ -146,6 +146,8 @@ class CartaoIndicador extends StatelessWidget {
     this.comparar = false,
     this.altaEhRuim = false,
     this.destaque = false,
+    this.grande = false,
+    this.recuo = 0,
     this.cor,
     super.key,
   });
@@ -161,6 +163,8 @@ class CartaoIndicador extends StatelessWidget {
   final bool comparar;
   final bool altaEhRuim;
   final bool destaque;
+  final bool grande;
+  final double recuo;
   final Color? cor;
 
   @override
@@ -179,8 +183,13 @@ class CartaoIndicador extends StatelessWidget {
       child: Card(
         color: fundo,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding:
+              const EdgeInsets.all(AppSpacing.md) +
+              EdgeInsets.only(left: recuo),
           child: Column(
+            mainAxisAlignment: grande
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -195,7 +204,9 @@ class CartaoIndicador extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   valor,
-                  style: AppTextStyles.money.copyWith(color: texto),
+                  style:
+                      (grande ? AppTextStyles.moneyLarge : AppTextStyles.money)
+                          .copyWith(color: texto),
                 ),
               ),
               if (detalhe != null) ...[
