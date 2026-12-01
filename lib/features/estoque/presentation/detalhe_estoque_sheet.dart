@@ -104,7 +104,7 @@ class DetalheEstoqueSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          OutlinedButton.icon(
+          ElevatedButton.icon(
             onPressed: aoRegistrarEntrada,
             icon: const Icon(Icons.add),
             label: const Text('Registrar entrada'),

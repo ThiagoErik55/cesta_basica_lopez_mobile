@@ -47,7 +47,7 @@ Future<void> _abrir(
 }
 
 void main() {
-  testWidgets('lista com resumo, selos e ordem: sem estoque primeiro', (
+  testWidgets('lista com resumo, contadores e ordem: sem estoque primeiro', (
     tester,
   ) async {
     await _abrir(
@@ -63,9 +63,9 @@ void main() {
     await tester.pump();
 
     expect(find.text('Valor em estoque'), findsOneWidget);
-    expect(find.text('NEGATIVO'), findsOneWidget);
-    expect(find.text('ESTOQUE BAIXO'), findsOneWidget);
-    expect(find.text('NORMAL'), findsOneWidget);
+    for (final s in ['estoque negativo', 'estoque baixo', 'estoque normal']) {
+      expect(find.bySemanticsLabel(RegExp(', $s')), findsOneWidget);
+    }
 
     double y(String nome) => tester.getTopLeft(find.text(nome)).dy;
     expect(y('Feijão'), lessThan(y('Açúcar')));
@@ -131,7 +131,7 @@ void main() {
     expect(find.text('Movimentações'), findsOneWidget);
     expect(find.text('Entrada'), findsOneWidget);
     expect(find.text('+30'), findsOneWidget);
-    final botao = tester.widget<OutlinedButton>(find.byType(OutlinedButton));
+    final botao = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
     expect(botao.onPressed, isNotNull);
   });
 
@@ -169,7 +169,7 @@ void main() {
       ),
     );
     await tester.pump();
-    final botao = tester.widget<OutlinedButton>(find.byType(OutlinedButton));
+    final botao = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
     expect(botao.onPressed, isNull);
   });
 }

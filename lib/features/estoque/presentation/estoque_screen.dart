@@ -107,13 +107,14 @@ class _EstoqueScreenState extends ConsumerState<EstoqueScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: FloatingActionButton(
         heroTag: 'registrarEntrada',
+        tooltip: 'Registrar entrada',
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textoContrastante(AppColors.primary),
         onPressed: () => registrarEntradaSheet(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Registrar entrada'),
+        child: const Icon(Icons.add),
       ),
       body: itens.when(
         data: (todos) => _conteudo(todos, filtro),
