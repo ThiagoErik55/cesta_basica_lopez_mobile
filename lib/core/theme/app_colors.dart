@@ -57,9 +57,6 @@ class AppColors {
     ScoreCliente.d => scoreD,
   };
 
-  static Color corDoEstoque(bool estoqueBaixo) =>
-      estoqueBaixo ? statusAtencao : statusEmDia;
-
   /// Cor de texto e ícone sobre [fundo]. Sobre [primary] é sempre branco,
   /// por decisão visual. Nas demais cores, usa [textPrimary] se ele tiver
   /// contraste de 4.5:1 (WCAG AA); se não tiver, usa branco.

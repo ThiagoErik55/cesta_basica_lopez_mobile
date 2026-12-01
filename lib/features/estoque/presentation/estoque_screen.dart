@@ -16,7 +16,6 @@ import '../domain/controle_estoque.dart';
 import 'detalhe_estoque_sheet.dart';
 import 'estoque_providers.dart';
 import 'registrar_entrada_sheet.dart';
-import 'selo_situacao_estoque.dart';
 
 /// Argumento de rota de `AppRoutes.estoque` (KAN-44).
 class EstoqueRotaArgs {
@@ -363,7 +362,6 @@ class _CardEstoque extends StatelessWidget {
     final textoFalta = textoFaltaParaMinimo(item);
     return ProductCard(
       produto: p,
-      selo: SeloSituacaoEstoque(item),
       onTap: () => mostrarDetalheEstoque(
         context,
         item,
