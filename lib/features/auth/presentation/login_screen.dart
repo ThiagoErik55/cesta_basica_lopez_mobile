@@ -10,6 +10,8 @@ import '../../../core/widgets/connection_badge.dart';
 import '../../../core/widgets/primary_button.dart';
 import 'auth_provider.dart';
 
+const double _larguraLogo = 280;
+
 final _regexEmail = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 /// Tela de login (KAN-11). O protótipo pedia só o nome do vendedor, mas
@@ -81,12 +83,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: ConnectionBadge(),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                const Center(child: _Logotipo()),
-                const SizedBox(height: AppSpacing.md),
-                const Text(
-                  'Cesta Básica Lopez',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.screenTitle,
+                Center(
+                  child: Image.asset(
+                    'assets/logo.png',
+                    width: _larguraLogo,
+                    semanticLabel: 'Cesta Básica Lopez',
+                    filterQuality: FilterQuality.high,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -152,30 +155,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Logotipo extends StatelessWidget {
-  const _Logotipo();
-
-  static const double _tamanho = AppSpacing.xl * 2;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: _tamanho,
-      height: _tamanho,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.primaryDark,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-      ),
-      child: Icon(
-        Icons.storefront_outlined,
-        size: AppSpacing.xl,
-        color: AppColors.textoContrastante(AppColors.primaryDark),
       ),
     );
   }
