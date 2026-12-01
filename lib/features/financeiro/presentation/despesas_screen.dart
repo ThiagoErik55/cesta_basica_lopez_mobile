@@ -176,11 +176,12 @@ class _CardTotal extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                quantidade == 1
-                    ? 'Total (1 despesa)'
-                    : 'Total ($quantidade despesas)',
-                style: AppTextStyles.body,
+              child: Row(
+                children: [
+                  const Text('Total', style: AppTextStyles.body),
+                  const SizedBox(width: AppSpacing.sm),
+                  _Contador(quantidade),
+                ],
               ),
             ),
             Text(
@@ -191,6 +192,30 @@ class _CardTotal extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _Contador extends StatelessWidget {
+  const _Contador(this.quantidade);
+
+  final int quantidade;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.border,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
+      child: Text(
+        '$quantidade',
+        style: AppTextStyles.badge.copyWith(color: AppColors.textPrimary),
       ),
     );
   }
