@@ -10,6 +10,7 @@ import 'package:cesta_basica_lopez_mobile/features/estoque/presentation/registra
 import 'package:cesta_basica_lopez_mobile/features/produto/data/produto_model.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cesta_basica_lopez_mobile/core/widgets/campo_bento.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -103,7 +104,10 @@ Future<void> _abrir(
   await tester.pumpAndSettle();
 }
 
-Finder _campo(String rotulo) => find.widgetWithText(TextField, rotulo);
+Finder _campo(String rotulo) => find.descendant(
+  of: find.widgetWithText(CampoBento, rotulo),
+  matching: find.byType(TextField),
+);
 
 void main() {
   late FakeFirebaseFirestore db;
@@ -206,15 +210,15 @@ void main() {
     ) async {
       await _abrir(tester, db);
 
-      expect(find.text('Estoque: 20 → —'), findsOneWidget);
-      expect(find.text('Custo: R\$ 4,00 → R\$ 4,00'), findsOneWidget);
+      expect(find.text('20 → ?'), findsOneWidget);
+      expect(find.text('R\$ 4,00 → R\$ 4,00'), findsOneWidget);
 
       await tester.enterText(_campo('Quantidade'), '10');
       await tester.enterText(_campo('Custo unitário'), '5,50');
       await tester.pump();
 
-      expect(find.text('Estoque: 20 → 30'), findsOneWidget);
-      expect(find.text('Custo: R\$ 4,00 → R\$ 5,50'), findsOneWidget);
+      expect(find.text('20 → 30'), findsOneWidget);
+      expect(find.text('R\$ 4,00 → R\$ 5,50'), findsOneWidget);
     });
 
     testWidgets('confirmar vazio mostra os erros e não grava', (tester) async {
@@ -274,7 +278,7 @@ void main() {
     testWidgets('confirmar grava, fecha e mostra o SnackBar', (tester) async {
       await _abrir(tester, db);
       await tester.enterText(_campo('Quantidade'), '12');
-      await tester.enterText(_campo('Observação (opcional)'), 'Fornecedor X');
+      await tester.enterText(_campo('Observação'), 'Fornecedor X');
       await tester.pump();
       await tester.tap(find.text('Confirmar entrada'));
       await tester.pumpAndSettle();
@@ -404,7 +408,7 @@ void main() {
       await tester.tap(find.text('Feijão'));
       await tester.pumpAndSettle();
       expect(find.text('Quantidade'), findsOneWidget);
-      expect(find.text('Trocar produto'), findsOneWidget);
+      expect(find.byTooltip('Trocar produto'), findsOneWidget);
     });
   });
 
@@ -423,7 +427,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Registrar entrada'), findsOneWidget);
+    expect(find.byTooltip('Registrar entrada'), findsOneWidget);
   });
 }
 
