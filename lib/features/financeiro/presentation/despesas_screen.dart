@@ -75,13 +75,14 @@ class DespesasScreen extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: FloatingActionButton(
         heroTag: 'novaDespesa',
+        tooltip: 'Nova despesa',
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textoContrastante(AppColors.primary),
         onPressed: () => abrirFormularioDespesa(context, dia: dia),
-        icon: const Icon(Icons.add),
-        label: const Text('Nova despesa'),
+        child: const Icon(Icons.add),
       ),
       body: Column(
         children: [
